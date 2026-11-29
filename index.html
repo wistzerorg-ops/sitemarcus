@@ -27,23 +27,48 @@
     body { background: #FFFFFF; color: #0F172A; -webkit-font-smoothing: antialiased; overflow: hidden; }
     body.app-ready { overflow-x: hidden; overflow-y: auto; }
 
-    /* Animações de Transição de Tela (Fade In/Out) */
-    @keyframes viewFadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes viewFadeOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-12px); } }
+    /* =========================================
+       ANIMAÇÕES DE TROCA DE TELA (FADE IN/OUT)
+    ========================================= */
+    @keyframes viewFadeIn { 
+      from { opacity: 0; transform: translateY(16px); } 
+      to { opacity: 1; transform: translateY(0); } 
+    }
+    @keyframes viewFadeOut { 
+      from { opacity: 1; transform: translateY(0); } 
+      to { opacity: 0; transform: translateY(-12px); } 
+    }
     
-    .view-enter { animation: viewFadeIn 0.5s var(--ease-out-expo) forwards; }
-    .view-exit { animation: viewFadeOut 0.3s var(--ease-out-expo) forwards; pointer-events: none; }
+    .view-enter { 
+      animation: viewFadeIn 0.5s var(--ease-out-expo) forwards; 
+    }
+    .view-exit { 
+      animation: viewFadeOut 0.3s var(--ease-out-expo) forwards; 
+      pointer-events: none; 
+    }
 
-    /* Animações do Loading */
+    /* Previne glitchs de renderização durante a animação */
+    #view-home, #view-exam, #view-results {
+      will-change: opacity, transform;
+    }
+
+    /* =========================================
+       ANIMAÇÕES DE ELEMENTOS INTERNOS
+    ========================================= */
     @keyframes fadeSlideUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
     @keyframes spin { 100% { transform: rotate(360deg); } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
     
     .animate-fade-up { animation: fadeSlideUp 0.55s var(--ease-out-expo) forwards; }
+    .animate-pop { animation: popIn 0.5s var(--ease-out-expo) forwards; opacity: 0; }
+    
     .stagger-1 { animation-delay: 0.1s; opacity: 0; }
     .stagger-2 { animation-delay: 0.2s; opacity: 0; }
     .stagger-3 { animation-delay: 0.3s; opacity: 0; }
 
-    /* Loading Ring e Barra */
+    /* =========================================
+       LOADING BAR E SPINNER
+    ========================================= */
     .loading-ring {
       width: 40px; height: 40px;
       border: 3px solid #F1F5F9; border-top-color: #B91C1C;
@@ -51,20 +76,19 @@
     }
     #loading-bar { transition: width 3.5s cubic-bezier(0.1, 0.7, 0.1, 1); }
 
-    /* Micro-interações das Alternativas */
+    /* =========================================
+       MICRO-INTERAÇÕES E COMPONENTES
+    ========================================= */
     .option-card { transition: transform 0.2s var(--ease-out-expo), border-color 0.2s var(--ease-smooth), background-color 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth); }
     .option-card:hover { transform: translateY(-1px); border-color: #CBD5E1; background-color: #F8FAFC; }
     .option-card:active { transform: scale(0.992); }
     .option-card.selected { border-color: #B91C1C; background-color: #FEF2F2; box-shadow: 0 4px 14px -4px rgba(185, 28, 28, 0.12); }
     .option-card.selected .option-badge { background-color: #B91C1C; color: #FFFFFF; border-color: #B91C1C; }
 
-    /* Animações da Tela de Resultados */
-    @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-    .animate-pop { animation: popIn 0.5s var(--ease-out-expo) forwards; opacity: 0; }
-    
     .progress-fill { transition: width 0.45s var(--ease-out-expo); }
+    .drawer-backdrop { transition: opacity 0.3s var(--ease-smooth); }
+    .drawer-panel { transition: transform 0.38s var(--ease-out-expo); }
     
-    /* Scrollbar sutil */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #F8FAFC; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
@@ -72,9 +96,6 @@
 
     .passage-text p + p { margin-top: 0.85rem; }
     .chem-box { font-family: 'Courier New', Courier, monospace; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 0.75rem; padding: 0.85rem 1rem; overflow-x: auto; }
-    
-    .drawer-backdrop { transition: opacity 0.3s var(--ease-smooth); }
-    .drawer-panel { transition: transform 0.38s var(--ease-out-expo); }
   </style>
 </head>
 <body class="bg-white text-slate-900 min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
@@ -410,41 +431,73 @@
 
   <script>
   /* ============================================================
-     CONTROLE DA TELA DE CARREGAMENTO E TROCA DE VIEWS
+     CONTROLE DE TROCA DE TELAS (FADE IN / OUT)
   ============================================================ */
+  let isTransitioning = false;
+
+  function showView(targetId) {
+    if (isTransitioning) return;
+
+    const targetView = document.getElementById(targetId);
+    const currentView = ['view-home', 'view-exam', 'view-results']
+      .map(v => document.getElementById(v))
+      .find(el => el && !el.classList.contains('hidden'));
+
+    // Se já estamos na tela de destino, não faz nada
+    if (currentView === targetView) return;
+
+    isTransitioning = true;
+
+    // Se houver uma tela atual, aplica Fade Out nela primeiro
+    if (currentView) {
+      currentView.classList.add('view-exit');
+      
+      setTimeout(() => {
+        // Esconde a tela antiga
+        currentView.classList.add('hidden');
+        currentView.classList.remove('flex', 'view-exit');
+        
+        // Mostra a nova tela e aplica Fade In
+        targetView.classList.remove('hidden');
+        targetView.classList.add('flex', 'view-enter');
+        
+        // Libera a trava após a animação de entrada terminar
+        setTimeout(() => {
+          targetView.classList.remove('view-enter');
+          isTransitioning = false;
+        }, 500); // Duração do Fade In
+        
+      }, 300); // Duração do Fade Out
+    } else {
+      // Se não houver tela atual (ex: vindo do carregamento inicial)
+      targetView.classList.remove('hidden');
+      targetView.classList.add('flex', 'view-enter');
+      
+      setTimeout(() => {
+        targetView.classList.remove('view-enter');
+        isTransitioning = false;
+      }, 500);
+    }
+  }
+
   window.addEventListener('load', () => {
     const loader = document.getElementById('loading-overlay');
     const bar = document.getElementById('loading-bar');
     
-    // Inicia o preenchimento da barra (3.5s via CSS transition)
+    // Inicia o preenchimento da barra
     setTimeout(() => { bar.style.width = '100%'; }, 100);
 
-    // Tempo de espera para trocar de tela (3.5s)
+    // Tempo de espera de 3.5 segundos
     setTimeout(() => {
       loader.classList.add('opacity-0');
       document.body.classList.add('app-ready');
       
-      // Mostra a Home com fade-in
+      // Transição para a Home
       showView('view-home');
       
       setTimeout(() => { loader.style.display = 'none'; }, 500);
     }, 3500);
   });
-
-  function showView(id) {
-    // Esconde todas as views e remove classes de animação
-    ['view-home','view-exam','view-results'].forEach(v => {
-      const el = document.getElementById(v);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-      el.classList.remove('view-enter');
-    });
-    
-    // Mostra a view desejada com animação
-    const target = document.getElementById(id);
-    target.classList.remove('hidden');
-    target.classList.add('flex', 'view-enter');
-  }
 
   /* ============================================================
      DADOS E LÓGICA DO SIMULADO
@@ -602,7 +655,7 @@
     timerMode:'countdown', timeLeft: 4*60*60, timeElapsed: 0,
     timerInterval:null, filter:'all'
   };
-  const LS_KEY = 'etec_simulado_clean_v3';
+  const LS_KEY = 'etec_simulado_clean_v4';
   const letters = ['A','B','C','D','E'];
 
   function getQuestionsByExam(type) {
@@ -885,7 +938,7 @@
     
     document.getElementById('res-percentage').textContent = pct + '%';
     
-    // Executa a animação do anel e dos valores após um pequeno delay para o fade-in da tela
+    // Atraso para a animação do anel e dos cards ocorrerem junto com o Fade In da tela
     setTimeout(() => {
       document.getElementById('score-ring').style.strokeDashoffset = 326.72 * (1 - pct/100);
     }, 100);
