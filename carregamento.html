@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Carregando — Vestibulinho ETEC</title>
+  <title>Simulado Oficial — Vestibulinho ETEC</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -15,120 +15,1447 @@
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
             display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'serif'],
+          },
+          colors: {
+            etec: { red: '#B91C1C', redHover: '#991B1B', redLight: '#FEF2F2', slate: '#0F172A' }
           }
         }
       }
     }
   </script>
   <style>
-    :root { --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); }
-    body { -webkit-font-smoothing: antialiased; overflow: hidden; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes scaleIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
-    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    @keyframes fadeOutScreen { to { opacity: 0; } }
-    .fade-in { animation: fadeIn 0.6s var(--ease-out-expo) forwards; opacity: 0; }
-    .scale-in { animation: scaleIn 0.6s var(--ease-out-expo) forwards; opacity: 0; }
-    .dot { animation: pulseDot 1.2s ease-in-out infinite; }
-    .dot:nth-child(2) { animation-delay: 0.15s; }
-    .dot:nth-child(3) { animation-delay: 0.3s; }
-    .progress-fill { transition: width 0.5s var(--ease-out-expo); }
-    .fade-out { animation: fadeOutScreen 0.5s ease-in forwards; }
+    :root { --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1); }
+    body { background:#fff; color:#0F172A; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+    @keyframes fadeSlideUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes questionEnterNext { from{opacity:0;transform:translateX(16px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes questionEnterPrev { from{opacity:0;transform:translateX(-16px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes pulseSoft { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
+    .animate-fade-up{animation:fadeSlideUp .55s var(--ease-out-expo) forwards}
+    .animate-q-next{animation:questionEnterNext .36s var(--ease-out-expo) forwards}
+    .animate-q-prev{animation:questionEnterPrev .36s var(--ease-out-expo) forwards}
+    .stagger-1{animation-delay:.05s;opacity:0} .stagger-2{animation-delay:.12s;opacity:0}
+    .stagger-3{animation-delay:.19s;opacity:0} .stagger-4{animation-delay:.26s;opacity:0}
+    .option-card{transition:transform .2s var(--ease-out-expo),border-color .2s var(--ease-smooth),background-color .2s var(--ease-smooth),box-shadow .2s var(--ease-smooth)}
+    .option-card:hover{transform:translateY(-1px);border-color:#CBD5E1;background:#F8FAFC}
+    .option-card:active{transform:scale(.992)}
+    .option-card.selected{border-color:#B91C1C;background:#FEF2F2;box-shadow:0 4px 14px -4px rgba(185,28,28,.12)}
+    .option-card.selected .option-badge{background:#B91C1C;color:#fff;border-color:#B91C1C;animation:pulseSoft .28s var(--ease-out-expo)}
+    .drawer-backdrop{transition:opacity .3s var(--ease-smooth)}
+    .drawer-panel{transition:transform .38s var(--ease-out-expo)}
+    .progress-fill{transition:width .45s var(--ease-out-expo)}
+    ::-webkit-scrollbar{width:6px;height:6px}
+    ::-webkit-scrollbar-track{background:#F8FAFC}
+    ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:9999px}
+    ::-webkit-scrollbar-thumb:hover{background:#94A3B8}
+    .passage-text p + p{margin-top:.85rem}
+    .chem-box{font-family:'Courier New',monospace;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:.75rem;padding:.85rem 1rem;overflow-x:auto}
   </style>
 </head>
-<body class="bg-white text-slate-900 min-h-screen flex items-center justify-center selection:bg-red-100 selection:text-red-900">
+<body class="bg-white text-slate-900 min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
 
-  <div id="loader" class="w-full max-w-sm mx-auto px-6 text-center">
-
-    <!-- Logo -->
-    <div class="flex flex-col items-center mb-8 scale-in">
-      <div class="w-16 h-16 rounded-2xl bg-red-700 flex items-center justify-center text-white font-display font-extrabold text-lg tracking-tight shadow-lg shadow-red-700/20 mb-5">
-        ETEC
+  <!-- ========================= VIEW 1: HOME ========================= -->
+  <div id="view-home" class="flex-1 flex flex-col justify-between bg-white">
+    <header class="border-b border-slate-100 bg-white/90 backdrop-blur-md sticky top-0 z-20">
+      <div class="max-w-4xl mx-auto px-5 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-red-700 flex items-center justify-center text-white font-display font-bold text-sm tracking-tight shadow-sm">ETEC</div>
+          <div>
+            <span class="font-display font-bold text-slate-900 tracking-tight text-base">Vestibulinho</span>
+            <span class="hidden sm:inline text-slate-400 text-sm ml-2">Plataforma de Simulados Oficiais</span>
+          </div>
+        </div>
+        <div class="text-xs font-medium text-slate-500 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-full">Centro Gugu Silva • CHP</div>
       </div>
-      <h1 class="font-display text-xl font-bold text-slate-900 tracking-tight">Vestibulinho</h1>
-      <p class="text-xs text-slate-500 mt-1">Centro Gugu Silva • CHP</p>
-    </div>
+    </header>
 
-    <!-- Barra de progresso -->
-    <div class="fade-in" style="animation-delay:0.2s">
-      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-        <div id="progress-fill" class="h-full bg-red-700 rounded-full progress-fill" style="width: 0%"></div>
+    <main class="max-w-3xl mx-auto w-full px-5 py-10 sm:py-16">
+      <div id="resume-banner" class="hidden mb-8 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-up">
+        <div class="flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-slate-900" id="resume-title">Simulado em andamento</p>
+            <p class="text-xs text-slate-500 mt-0.5" id="resume-subtitle">Você respondeu 0 de 50 questões.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 self-end sm:self-center">
+          <button onclick="discardSavedExam()" class="px-3.5 py-2 text-xs font-medium text-slate-500 hover:text-slate-800 rounded-xl transition">Descartar</button>
+          <button onclick="resumeSavedExam()" class="px-4 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition shadow-sm">Continuar prova</button>
+        </div>
       </div>
-      <div class="flex items-center justify-between mt-3">
-        <p id="status-text" class="text-xs text-slate-500 font-medium">Inicializando ambiente</p>
-        <p id="status-pct" class="text-xs font-display font-bold text-slate-800">0%</p>
+
+      <div class="animate-fade-up stagger-1">
+        <p class="text-xs font-semibold uppercase tracking-widest text-red-700 mb-3">Treinamento Oficial • Cadernos Integrais</p>
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">Pratique com as provas reais do Vestibulinho ETEC.</h1>
+        <p class="text-slate-600 text-base sm:text-lg mt-4 leading-relaxed max-w-2xl">Ambiente limpo, ergonômico e sem distrações. Resolva os cadernos completos com gabarito oficial, cronômetro opcional e diagnóstico detalhado pelos 5 critérios de desempate da banca.</p>
+      </div>
+
+      <div class="mt-8 p-4 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-up stagger-2">
+        <div>
+          <span class="text-sm font-semibold text-slate-800 block">Modo de Cronômetro</span>
+          <span class="text-xs text-slate-500">Na prova oficial da ETEC, a duração máxima é de 4 horas.</span>
+        </div>
+        <div class="inline-flex p-1 bg-white border border-slate-200 rounded-xl self-start sm:self-center">
+          <button id="timer-mode-countdown" onclick="setTimerMode('countdown')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">Regressivo (4h00)</button>
+          <button id="timer-mode-free" onclick="setTimerMode('free')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">Tempo Livre</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 animate-fade-up stagger-3">
+        <div class="group relative rounded-2xl border border-slate-200 bg-white p-6 hover:border-red-300 hover:shadow-lg hover:shadow-slate-200/50 transition-all duration-300 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-red-50 text-red-700 border border-red-100">Edição Mais Recente</span>
+              <span class="text-xs font-medium text-slate-400">50 questões</span>
+            </div>
+            <h2 class="font-display text-xl font-bold text-slate-900 group-hover:text-red-700 transition-colors">Vestibulinho 1º SEM / 2026</h2>
+            <p class="text-sm text-slate-500 mt-2 leading-relaxed">Exame aplicado em 30/11/2025. Tema central: fauna, biodiversidade, migração, química ambiental e interpretação.</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs text-slate-400 font-medium">Gabarito Oficial CHP</span>
+            <button onclick="startExam('2026')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold transition shadow-sm">
+              Iniciar Prova
+              <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="group relative rounded-2xl border border-slate-200 bg-white p-6 hover:border-slate-400 hover:shadow-lg hover:shadow-slate-200/50 transition-all duration-300 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Caderno Completo</span>
+              <span class="text-xs font-medium text-slate-400">50 questões</span>
+            </div>
+            <h2 class="font-display text-xl font-bold text-slate-900 group-hover:text-slate-700 transition-colors">Vestibulinho 1º SEM / 2025</h2>
+            <p class="text-sm text-slate-500 mt-2 leading-relaxed">Exame aplicado em 15/12/2024. Tema central: botânica, sustentabilidade, agricultura, física e história do Brasil.</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs text-slate-400 font-medium">Gabarito Oficial CHP</span>
+            <button onclick="startExam('2025')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shadow-sm">
+              Iniciar Prova
+              <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 rounded-2xl border border-slate-200/90 bg-slate-50/50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-up stagger-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="font-display text-sm font-bold text-slate-900">Simulado Misto Express (25 questões)</h3>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">2025 + 2026</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Sorteia 25 questões variadas das duas edições para um treino rápido de 2 horas.</p>
+        </div>
+        <button onclick="startExam('mixed')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold transition shrink-0 self-start sm:self-center">Treinar 25 questões</button>
+      </div>
+    </main>
+
+    <footer class="border-t border-slate-100 py-6 text-center text-xs text-slate-400">Conteúdo integral extraído dos cadernos oficiais Fundação CHP / Centro Gugu Silva.</footer>
+  </div>
+
+  <!-- ========================= VIEW 2: PROVA ========================= -->
+  <div id="view-exam" class="hidden flex-1 flex-col bg-white min-h-screen">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="confirmExitExam()" title="Voltar ao início" class="p-2 -ml-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div class="truncate"><span id="exam-header-title" class="font-display font-bold text-sm text-slate-900 block truncate">Vestibulinho 1º SEM/2026</span></div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div id="timer-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-mono font-semibold text-slate-700">
+            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+            <span id="timer-display">04:00:00</span>
+          </div>
+          <button onclick="toggleDrawer(true)" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+            <span>Cartão</span>
+            <span id="answered-counter" class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">0/50</span>
+          </button>
+        </div>
+      </div>
+      <div class="w-full h-[3px] bg-slate-100 overflow-hidden"><div id="exam-progress-bar" class="h-full bg-red-700 progress-fill" style="width:2%"></div></div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[780px] mx-auto px-5 sm:px-6 pt-7 pb-28">
+      <div id="question-stage">
+        <div class="flex items-center justify-between gap-4 mb-5">
+          <div class="flex items-center gap-2.5">
+            <span id="q-number-badge" class="font-display font-bold text-base sm:text-lg text-slate-900">Questão 01</span>
+            <span id="q-source-tag" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">1º SEM/2026</span>
+          </div>
+          <button id="btn-flag-review" onclick="toggleFlagQuestion()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-500 hover:text-amber-700 hover:border-amber-300 hover:bg-amber-50/50 transition">
+            <svg id="flag-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5v16M5 5h11l-2 4.5L16 14H5"/></svg>
+            <span id="flag-label">Revisar depois</span>
+          </button>
+        </div>
+
+        <div id="q-passage-container" class="hidden mb-6 rounded-2xl bg-slate-50/90 border border-slate-200/80 overflow-hidden">
+          <button onclick="togglePassageCollapse()" class="w-full px-5 py-3 flex items-center justify-between text-left border-b border-slate-200/60 hover:bg-slate-100/60 transition">
+            <span id="q-passage-label" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Texto de apoio</span>
+            <span id="q-passage-toggle-text" class="text-xs font-medium text-slate-400 flex items-center gap-1">Ocultar
+              <svg id="q-passage-chevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </span>
+          </button>
+          <div id="q-passage-body" class="px-5 py-4 text-[15px] leading-relaxed text-slate-700 font-serif passage-text"></div>
+        </div>
+
+        <div class="mb-6">
+          <div id="q-stem" class="text-[16px] sm:text-[17px] leading-relaxed text-slate-900 font-medium space-y-3"></div>
+          <div id="q-visual" class="mt-4"></div>
+        </div>
+
+        <div id="q-options" class="space-y-3" role="radiogroup" aria-label="Alternativas da questão"></div>
+        <p class="hidden sm:block text-[11px] text-slate-400 mt-6 text-right">Atalhos: teclas <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">A</kbd>–<kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">E</kbd> para marcar • <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">→</kbd> para navegar</p>
+      </div>
+    </main>
+
+    <footer class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200/80">
+      <div class="max-w-[780px] mx-auto px-5 h-16 flex items-center justify-between gap-3">
+        <button id="btn-prev" onclick="navigateQuestion(-1)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-semibold text-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>Anterior
+        </button>
+        <button onclick="openFinishModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-red-700 hover:bg-red-50 transition">Finalizar Prova</button>
+        <button id="btn-next" onclick="navigateQuestion(1)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+          <span id="btn-next-label">Próxima</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================= VIEW 3: RESULTADOS ========================= -->
+  <div id="view-results" class="hidden flex-1 flex-col bg-white min-h-screen">
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <div class="max-w-4xl mx-auto px-5 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-red-700 flex items-center justify-center text-white font-display font-bold text-sm">ETEC</div>
+          <span class="font-display font-bold text-slate-900 text-sm sm:text-base">Resultado do Simulado</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="retakeCurrentExam()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">Refazer Prova</button>
+          <button onclick="goHome()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">Início</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto w-full px-5 py-8 sm:py-12">
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm animate-fade-up">
+        <div class="flex flex-col md:flex-row items-center gap-8">
+          <div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#F1F5F9" stroke-width="10"/>
+              <circle id="score-ring" cx="60" cy="60" r="52" fill="none" stroke="#B91C1C" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="326.72" style="transition:stroke-dashoffset 1.1s cubic-bezier(0.16,1,0.3,1)"/>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span id="res-percentage" class="font-display text-3xl font-extrabold text-slate-900">0%</span>
+              <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Acerto</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full text-center md:text-left">
+            <span id="res-exam-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 mb-2">Vestibulinho 1º SEM / 2026</span>
+            <h1 id="res-headline" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Desempenho Consolidado</h1>
+            <p id="res-subtext" class="text-sm text-slate-500 mt-1">Confira abaixo sua pontuação oficial e o diagnóstico por competência da ETEC.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+              <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
+                <span class="text-xs font-medium text-emerald-700 block">Acertos</span>
+                <span id="res-correct-count" class="font-display text-xl font-bold text-emerald-900 mt-0.5 block">0/50</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200/70">
+                <span class="text-xs font-medium text-rose-700 block">Erros</span>
+                <span id="res-wrong-count" class="font-display text-xl font-bold text-rose-900 mt-0.5 block">0</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <span class="text-xs font-medium text-slate-500 block">Em branco</span>
+                <span id="res-blank-count" class="font-display text-xl font-bold text-slate-800 mt-0.5 block">0</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <span class="text-xs font-medium text-slate-500 block">Tempo total</span>
+                <span id="res-time-spent" class="font-display text-xl font-bold text-slate-800 mt-0.5 block">00:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-7 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-display text-sm font-bold text-slate-900 uppercase tracking-wider">Desempenho por Critério Oficial ETEC</h2>
+            <span class="text-xs text-slate-400">Ordem de desempate CHP</span>
+          </div>
+          <div id="criteria-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <div class="mt-10 animate-fade-up stagger-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900">Revisão das Questões</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Filtre para analisar apenas o que deseja revisar.</p>
+          </div>
+          <div class="inline-flex flex-wrap p-1 rounded-2xl bg-slate-100 border border-slate-200/70 gap-1">
+            <button onclick="setReviewFilter('all')" id="filter-all" class="review-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm transition">Todas</button>
+            <button onclick="setReviewFilter('wrong')" id="filter-wrong" class="review-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition">Erradas</button>
+            <button onclick="setReviewFilter('correct')" id="filter-correct" class="review-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition">Certas</button>
+            <button onclick="setReviewFilter('blank')" id="filter-blank" class="review-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition">Em branco</button>
+          </div>
+        </div>
+        <div id="review-list" class="space-y-4"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================= DRAWER ========================= -->
+  <div id="drawer-overlay" class="fixed inset-0 z-50 hidden">
+    <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="drawer-backdrop fixed inset-0 bg-slate-900/30 backdrop-blur-[2px] opacity-0"></div>
+    <aside id="drawer-panel" class="drawer-panel fixed top-0 right-0 bottom-0 w-full max-w-sm bg-white shadow-2xl border-l border-slate-200 flex flex-col translate-x-full">
+      <div class="px-5 h-16 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-base text-slate-900">Cartão-Resposta</h3>
+          <p class="text-xs text-slate-500">Clique em um número para navegar</p>
+        </div>
+        <button onclick="toggleDrawer(false)" class="p-2 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] font-medium text-slate-600">
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span> Respondida</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border border-slate-300 bg-white"></span> Em branco</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Revisar</span>
+      </div>
+      <div id="drawer-grid" class="flex-1 overflow-y-auto p-5 grid grid-cols-5 gap-2.5 content-start"></div>
+      <div class="p-4 border-t border-slate-100 bg-white">
+        <button onclick="toggleDrawer(false); openFinishModal();" class="w-full py-3 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold transition shadow-sm">Finalizar e Corrigir Prova</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========================= MODAL ========================= -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-up">
+      <div id="modal-icon" class="w-11 h-11 rounded-2xl bg-red-50 text-red-700 flex items-center justify-center mb-4">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <h3 id="modal-title" class="font-display text-lg font-bold text-slate-900">Finalizar simulado?</h3>
+      <p id="modal-message" class="text-sm text-slate-600 mt-2 leading-relaxed">Você respondeu todas as questões. Deseja encerrar a prova e ver sua nota?</p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">Continuar respondendo</button>
+        <button id="modal-confirm-btn" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold transition shadow-sm">Sim, finalizar</button>
       </div>
     </div>
-
-    <!-- Indicador sutil -->
-    <div class="mt-8 flex items-center justify-center gap-1.5 fade-in" style="animation-delay:0.4s">
-      <span class="dot w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-      <span class="dot w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-      <span class="dot w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-    </div>
-
-    <!-- Botão pular -->
-    <a href="index.html" class="inline-block mt-10 text-[11px] font-medium text-slate-400 hover:text-slate-700 transition fade-in" style="animation-delay:0.6s">
-      Pular carregamento →
-    </a>
   </div>
 
   <script>
-    // ⚠️ Ajuste o nome do arquivo principal abaixo, se necessário
-    const TARGET_URL = 'index.html';
+  /* ============================================================
+     DADOS OFICIAIS E TEXTOS DE APOIO
+  ============================================================ */
+  const CRITERIA_INFO = {
+    C1: { code:'C1', title:'Interpretação de Textos e Gráficos', desc:'Crônicas, poesias, charges, tabelas, gráficos e mapas.' },
+    C2: { code:'C2', title:'Aplicação de Conhecimentos', desc:'Conceitos do Ensino Fundamental na resolução de problemas.' },
+    C3: { code:'C3', title:'Análise Crítica de Argumentos', desc:'Avaliação lógica e crítica dos argumentos apresentados.' },
+    C4: { code:'C4', title:'Linguagens e Comunicação', desc:'Diferentes formas de linguagens, abordagens e expressões.' },
+    C5: { code:'C5', title:'Avaliação de Ações e Critérios', desc:'Julgamento de decisões e resoluções segundo critérios.' }
+  };
 
-    const steps = [
-      { pct: 25,  text: 'Inicializando ambiente' },
-      { pct: 55,  text: 'Carregando cadernos oficiais' },
-      { pct: 80,  text: 'Verificando gabaritos FAT' },
-      { pct: 95,  text: 'Preparando questões' },
-      { pct: 100, text: 'Pronto!' }
-    ];
-
-    const fill   = document.getElementById('progress-fill');
-    const textEl = document.getElementById('status-text');
-    const pctEl  = document.getElementById('status-pct');
-    const loader = document.getElementById('loader');
-
-    let currentPct = 0;
-    let stepIndex  = 0;
-
-    function animateTo(target) {
-      const start = currentPct;
-      const duration = 420;
-      const startTime = performance.now();
-
-      function frame(now) {
-        const elapsed = now - startTime;
-        const t = Math.min(1, elapsed / duration);
-        const eased = 1 - Math.pow(1 - t, 3);
-        const val = Math.round(start + (target - start) * eased);
-        currentPct = val;
-        fill.style.width = val + '%';
-        pctEl.textContent = val + '%';
-        if (t < 1) requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
+  const PASSAGES = {
+    '2026_02_03': {
+      label:'Leia o texto para responder às questões 02 e 03.',
+      html:`<p>Cães-guia são treinados para facilitar a locomoção e conduzir a pessoa cega ou com baixa visão em segurança. Estima-se que, atualmente, 207 cães-guia estão em atividade no Brasil. Em uma perspectiva de distribuição quanto às raças, predominam Labradores (153) e Golden Retriever (16).</p>
+            <p class="text-xs text-slate-400 mt-2">&lt;https://tinyurl.com/4ts3d877&gt; Acesso em: 05.04.2025. Adaptado.</p>`
+    },
+    '2026_08_12': {
+      label:'Leia o texto para responder às questões de 08 a 12.',
+      html:`<p>Certa manhã, as irmãs Yzuahy, de 6 anos, e Ywàna, de 3, tomaram um susto: um bicho-preguiça estava dentro de casa. O visitante inesperado entrou de mansinho pela janela e logo chegou ao colo das irmãs Tenetehar sem provocar medo. Pelo contrário, o que havia era encanto.</p>
+            <p>Moradoras da terra indígena do Alto Rio Guamá, no Pará, Yzuahy e Ywàna aprenderam com os pais e os avós que bichos da floresta não fazem mal nem precisam ser afugentados. A relação com eles é ancestral e baseada no cuidado mútuo. "Elas sempre foram ensinadas que, sem natureza e animais, nada progride", conta Josiane Tenetehar, mãe das meninas.</p>
+            <p>Além do bicho-preguiça, elas cuidaram por um tempo de um filhote de capivara. "Não temos animais de estimação. A preguiça vem às vezes, chega em casa e depois volta. A capivara ficava com as meninas porque os guerreiros da aldeia acharam ela na mata sem a mãe e trouxeram para ser cuidada. <strong>Quando</strong> cresceu, ficou livre e acabou indo com o seu bando", explica Josiane.</p>
+            <p>Nos territórios indígenas, não há pets do jeito como vemos nas cidades. Os animais vivem soltos na floresta. E mesmo os que recebem cuidados de crianças ou adultos nas aldeias podem voltar para a mata. A relação com <u>eles</u> é de cuidado e de respeito, equilibrando a subsistência e o bem-viver. Em vez de cachorros e gatinhos, são araras, papagaios, jabutis, macacos e capivaras os companheiros de brincadeiras e afagos dos pequenos.</p>
+            <p>Para esses bichinhos, dá-se o nome de xerimbabos, que em tupi significa "coisa muito querida". A palavra aparece em vários registros históricos quando há a descrição da relação entre os povos originários e os animais da mata, sendo o termo cunhado pelos próprios indígenas. <strong>Nas aldeias</strong>, faz parte da cultura cuidar de tudo o que tem vida na floresta.</p>
+            <p class="text-xs text-slate-400 mt-2">Nota didática: as expressões destacadas na Q10 denotam tempo ("Certa manhã" / "Quando"), lugar ("na mata" / "Nas aldeias") e companhia ("com o seu bando"). O pronome sublinhado "eles" (4º parágrafo) retoma "indígenas" e "animais".</p>`
+    },
+    '2026_15_16': {
+      label:'Leia o texto para responder às questões 15 e 16.',
+      html:`<p>O oxigênio (O<sub>2</sub>) é essencial para a respiração aeróbica. Durante esse processo, o oxigênio reage com a glicose (C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>) liberando energia.</p>`
+    },
+    '2026_21_24': {
+      label:'Leia o trecho da canção Passaredo, de Chico Buarque e Francis Hime, para responder às questões de 21 a 24.',
+      html:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 font-serif text-sm">
+              <div>
+                <p>1 Ei, quero-quero<br>Oi, tico-tico<br>Anum, pardal, chapim<br>Xô, cotovia<br>Xô, ave-fria<br>6 Xô, pescador-martim</p>
+                <p class="mt-3">Some, rolinha<br>Anda, andorinha<br>Te esconde, bem-te-vi</p>
+              </div>
+              <div>
+                <p>Voa, bicudo<br>11 Voa, sanhaço<br>Vai, juriti<br>Bico calado<br>Muito cuidado<br><strong>Que</strong> o homem vem aí<br>16 O homem vem aí<br>O homem vem aí.</p>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">&lt;https://tinyurl.com/3ucpw292&gt; Acesso em: 10.04.2025. Adaptado.</p>`
+    },
+    '2026_31_32': {
+      label:'Leia o texto para responder às questões 31 e 32.',
+      html:`<p>Para se adaptarem às mudanças sazonais, alguns povos nômades das savanas africanas seguem, tradicionalmente, a trilha de grandes manadas de gnus e zebras durante suas migrações em busca de água.</p>
+            <p>Considere que uma dessas manadas percorreu uma distância de 240 km em 4 dias. O grupo humano que seguiu a trilha fez o mesmo percurso, mas levou 6 dias.</p>`
+    },
+    '2026_33_34': {
+      label:'Leia o texto para responder às questões 33 e 34.',
+      html:`<p>O Brasil é o quarto maior produtor mundial de tilápia. Essa espécie representa 63,5% da produção de peixes do país.</p>
+            <p>Na Região Nordeste, o cultivo comercial de tilápias começou a ser expressivo em meados da década de 1990. O Ceará é o estado com maior tradição no consumo de tilápia em virtude da produção desses peixes em seus reservatórios de água doce. Esse povoamento é fruto dos peixamentos realizados pelo Departamento Nacional de Obras Contra as Secas (DNOCS). A primeira tilápia que chegou ao Ceará veio da região Sudeste do Brasil.</p>
+            <p>Por ser um alimento rico em proteínas, esse peixe é um forte aliado para quem deseja ganhar massa magra e perder peso, especialmente, por possuir uma quantidade muito baixa de carboidratos.</p>
+            <p>A tilápia também contém vitaminas A, B e D, bem como minerais, incluindo cálcio, ferro e zinco. Além disso, em 2015, médicos e pesquisadores do Ceará iniciaram uma pesquisa e descobriram que a pele desse peixe, quando usada como curativo para queimaduras de 2º e 3º graus, auxilia na cicatrização da pele humana.</p>`
+    },
+    '2026_36_37': {
+      label:'Leia o texto para responder às questões 36 e 37.',
+      html:`<p>Os feromônios são substâncias químicas usadas por muitos animais para se comunicarem. Essas moléculas podem transmitir informações sobre reprodução, perigo ou trilhas de alimentos. Portanto, as moléculas dos feromônios podem ser usadas em perfumes, em armadilhas e até no controle de pragas.</p>
+            <p>Entre mulheres que convivem juntas por muito tempo, os feromônios são responsáveis por regularem o ciclo menstrual entre elas.</p>
+            <p>Na agricultura brasileira, uma das maiores pragas do milho é o inseto percevejo escuro. Para livrar as plantações dessa praga, o homem sintetiza, em laboratório, seu feromônio sexual para ser usado em armadilhas como isca para atrair esses insetos e dificultar sua proliferação.</p>
+            <div class="chem-box mt-3 text-xs sm:text-sm text-slate-800">
+              <div class="font-sans text-xs font-semibold text-slate-500 mb-1">Fórmula estrutural do feromônio do percevejo escuro (C<sub>8</sub>H<sub>16</sub>O<sub>2</sub>):</div>
+              <pre class="leading-tight">CH<sub>3</sub> — CH<sub>2</sub> — CH(OH) — CH(CH<sub>3</sub>) — C(=O) — CH<sub>2</sub> — CH<sub>3</sub></pre>
+            </div>`
+    },
+    '2026_43_44': {
+      label:'Leia o texto para responder às questões 43 e 44.',
+      html:`<p>O movimento migratório de aves é um dos fenômenos mais impressionantes da natureza. Algumas espécies percorrem milhares de quilômetros entre áreas de reprodução e de invernada. A capacidade de orientação envolve pistas visuais (posição do Sol e das estrelas), olCHPivas e magnéticas.</p>
+            <p>Pesquisadores monitoraram uma ave que partiu do hemisfério norte em direção ao sul, percorrendo 12 000 km em 20 dias de voo efetivo, com paradas para descanso.</p>`
+    },
+    '2026_45_46': {
+      label:'Leia o texto para responder às questões 45 e 46.',
+      html:`<p>Os manguezais são ecossistemas costeiros de transição entre ambientes terrestres e marinhos, típicos de regiões tropicais e subtropicais. Funcionam como berçário natural para diversas espécies de peixes, crustáceos e aves, além de protegerem a costa contra a erosão.</p>
+            <p>A destruição dos manguezais por ocupações irregulares e pela carcinicultura predatória tem reduzido a biodiversidade e afetado comunidades tradicionais que dependem da pesca artesanal.</p>`
+    },
+    '2026_47_50': {
+      label:'Leia o texto para responder às questões de 47 a 50.',
+      html:`<p>A transição energética é um dos grandes desafios do século XXI. O Brasil possui matriz elétrica majoritariamente renovável, com destaque para a energia hidrelétrica, eólica e solar. No entanto, a dependência de hidrelétricas torna o sistema vulnerável a períodos de seca prolongada.</p>
+            <p>Especialistas apontam que a diversificação da matriz, o incentivo à eficiência energética e a preservação de áreas naturais são caminhos para conciliar desenvolvimento e sustentabilidade.</p>`
+    },
+    '2025_07_09': {
+      label:'Leia a tirinha (Cientirinhas #180) para responder às questões de 07 a 09.',
+      html:`<div class="space-y-2.5 text-sm">
+              <p><strong>Quadrinho 1 (Planta Carnívora conversando com a Margarida):</strong> — "Aí eu disse pra Rosa: 'Amiga, para de sofrer por esse boy lixo!' Porque tu me conhece, né? Eu falo na lata!"</p>
+              <p><strong>Quadrinho 2 (Planta Carnívora continua gesticulando):</strong> — "A coitada tava lá debaixo da sacada, toda borocochô. Mas me deu uma ojeriza do Cravo, menina!"</p>
+              <p><strong>Quadrinho 3 (Duas outras flores observando ao longe):</strong> — "Gente! Como é tagarela essa planta carnívora!" / — "Ela é desse jeito pra não morrer de fome."</p>
+              <p><strong>Quadrinho 4:</strong> — "Como assim?" / — "Uai, você não sabia? Em boca fechada não entra mosca!"</p>
+            </div>`
+    },
+    '2025_10_11': {
+      label:'Leia o texto para responder às questões 10 e 11.',
+      html:`<p>O movimento, que completou 50 anos em 2024, foi o responsável pelo fim da longeva ditadura de António de Oliveira Salazar, substituído, em 1968, por Marcello Caetano. Esse movimento ficou conhecido pelo nome da flor que a população colocava nos canos das armas dos soldados do exército, que se rebelaram para dar um basta ao estado de coisas que sufocava a vida do país, restabelecendo a democracia.</p>
+            <p>Um dos motivos da insatisfação foi a desastrosa campanha militar do governo ditatorial para enfrentar os movimentos de libertação nacional que estavam ocorrendo em suas colônias na África.</p>`
+    },
+    '2025_12_15': {
+      label:'Leia o texto para responder às questões de 12 a 15.',
+      html:`<p>O cravo-da-índia é uma especiaria usada desde a Antiguidade. Seu comércio motivou inúmeras viagens de navegadores europeus para o continente Asiático. Essa especiaria já foi comercializada a preço de ouro e, até hoje, é utilizada na Medicina Ayurveda, na Medicina Chinesa e na fitoterapia ocidental.</p>
+            <p>O cravo-da-índia é amplamente utilizado na culinária como condimento no preparo de pratos e doces. Seu uso em doces teve início por sua ação repelente que impede a invasão de formigas, motivo pelo qual é usado popularmente em açucareiros. Além disso, ele é usado na fabricação de medicamentos por suas propriedades antimicrobianas, antifúngicas, antivirais e anti-inflamatórias.</p>
+            <p>Seu óleo essencial é rico em eugenol, princípio ativo responsável pelas propriedades analgésicas e antissépticas, sendo bastante usado em odontologia. Fonte de matéria-prima para a fabricação de fragrâncias e aromatizantes, também foi usado anteriormente para sintetizar a vanilina (aroma artificial de baunilha).</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+              <div class="chem-box text-xs"><strong class="font-sans text-slate-700 block mb-1">Estrutura do Eugenol:</strong>Anel benzênico ligado a:<br>• 1 grupo hidroxila (–OH)<br>• 1 grupo metóxi (–O–CH<sub>3</sub>)<br>• 1 grupo alila (–CH<sub>2</sub>–CH=CH<sub>2</sub>)<br><em>Fórmula: C<sub>10</sub>H<sub>12</sub>O<sub>2</sub></em></div>
+              <div class="chem-box text-xs"><strong class="font-sans text-slate-700 block mb-1">Estrutura da Vanilina:</strong>Anel benzênico ligado a:<br>• 1 grupo hidroxila (–OH)<br>• 1 grupo metóxi (–O–CH<sub>3</sub>)<br>• 1 grupo aldeído (–CH=O)<br><em>Fórmula: C<sub>8</sub>H<sub>8</sub>O<sub>3</sub></em></div>
+            </div>`
+    },
+    '2025_16_17': {
+      label:'Leia o texto para responder às questões 16 e 17.',
+      html:`<p>Em uma rede de supermercados de Madri, uma nova forma de paquera tem chamado a atenção: a "Hora do Flerte". Entre 19 h e 20 h, solteiros circulam pelo supermercado sinalizando disponibilidade ao andar com um <strong>abacaxi</strong> virado para baixo dentro do carrinho. Caso encontre alguém interessante, basta bater no carrinho do "crush" e começar a conversar. Os solteiros se dividem em três faixas etárias, cada uma circulando por uma seção diferente do supermercado:</p>
+            <ul class="list-disc pl-5 mt-2 space-y-1">
+              <li>pessoas entre 18 e 24 anos ficam no setor de congelados;</li>
+              <li>pessoas entre 25 e 40 anos ficam na peixaria; e</li>
+              <li>pessoas com mais de 40 anos ficam no corredor de vinhos.</li>
+            </ul>
+            <p class="mt-2">A popularidade é tamanha que, segundo relatos em redes sociais, o abacaxi tem acabado em várias noites.</p>`
+    },
+    '2025_23_24': {
+      label:'Leia o texto para responder às questões 23 e 24.',
+      html:`<p>Conhecida como a Cidade da Primavera Eterna, Medellín costuma atrair turistas por todo o ano, mas o aumento da urbanização expôs a cidade ao efeito de Ilha de Calor das áreas urbanas, que causa a absorção e a retenção do calor pelas ruas e construções da cidade.</p>
+            <p>Em 2016, Medellín deu início ao seu programa de "corredores verdes" devido às preocupações com a poluição do ar e o aumento do calor. Os corredores verdes mostraram-se claramente eficientes para reverter este impacto. A temperatura caiu em 2 °C por toda a cidade, segundo dados da prefeitura local.</p>`
+    },
+    '2025_25_26': {
+      label:'Leia o texto para responder às questões 25 e 26.',
+      html:`<p>A utilização de dormentes de madeira em ferrovias garante a fixação e o alinhamento dos trilhos. Eles podem ser de tipos variados: roliços, semi-roliços, de duas faces e prismáticos.</p>
+            <p>Um dormente prismático, por exemplo, mede 2 metros de comprimento, 0,24 metros de largura, 0,16 metros de altura e tem o formato de um paralelepípedo retorretângulo.</p>
+            <p>Em ferrovias brasileiras, são usados, normalmente, 1 600 dormentes por quilômetro.</p>`
+    },
+    '2025_28_29': {
+      label:'Leia o texto para responder às questões 28 e 29.',
+      html:`<p>O Instituto Nacional de Pesquisas Espaciais (INPE) registrou cerca de 160 mil focos de incêndio de janeiro até setembro de 2024, um aumento de 100% em relação ao mesmo período de 2023, que deixaram 60% do país sob fumaça. A seca prolongada no Brasil, aliada a incêndios por todo o país, provocou uma onda de clima seco severo por todo o território brasileiro.</p>
+            <p>Na cidade de São Paulo, que já apresenta tempo seco no inverno, foi registrada a pior qualidade de ar do mundo em setembro, levando a um aumento do aparecimento de problemas do sistema respiratório, como rinite e sinusite.</p>
+            <p>Em consequência do atual cenário, é importante tomar medidas para se proteger e evitar que o corpo humano possa ser impactado negativamente.</p>`
+    },
+    '2025_35_36': {
+      label:'Leia o texto para responder às questões 35 e 36.',
+      html:`<p>O Brasil é o maior produtor mundial de soja, com mais de 150 milhões de toneladas na safra 2022/2023, representando aproximadamente 42% da produção global. Para atingir essa produtividade agrícola, os tratores movidos a diesel são essenciais, pois permitem a cobertura mais eficiente de grandes áreas de plantio.</p>`
+    },
+    '2025_39_42': {
+      label:'Leia o texto para responder às questões de 39 a 42.',
+      html:`<p>A organização não governamental World Wide Fund for Nature (WWF) elaborou um relatório, no qual listou vários "superalimentos do futuro". Nessa lista, destaca-se a planta moringa (<em>Moringa oleifera</em>), também conhecida em algumas culturas como "acácia-branca" ou "árvore-da-vida" devido a suas propriedades antivirais, anti-inflamatórias, antidepressivas e antifúngicas.</p>
+            <p>Suas folhas são ricas em proteínas, aminoácidos, vitaminas A e C, além de possuírem elevado teor de minerais como cálcio, potássio, fósforo, magnésio e ferro. Alguns desses minerais não só fortalecem ossos e dentes, como também colaboram na contração muscular. Possuem também muitas fibras que ajudam na atividade intestinal e mantêm a sensação de saciedade.</p>
+            <p>Dentro de suas longas vagens, ficam as sementes, que, quando trituradas e adicionadas à água barrenta, têm a capacidade de atrair impurezas, atuando como um agente purificador natural. Essas sementes são ricas em ácido oleico, que tem sido associado aos níveis elevados de colesterol "bom" no corpo.</p>`
+    },
+    '2025_46_49': {
+      label:'Leia o texto para responder às questões de 46 a 49.',
+      html:`<p><strong>Biotecnologia Indígena</strong></p>
+            <p>Entre 5 e 8 mil anos atrás, o cupuaçu estava em desenvolvimento na região do médio-alto Rio Negro. Fruta hoje muito apreciada na culinária amazônica, <strong>ela (I)</strong> não surgiu da evolução natural da floresta: foi obra da mão humana. Os indígenas que viviam na região milhares de anos antes da colonização portuguesa empregaram técnicas de domesticação de plantas para criá-<strong>la (II)</strong>.</p>
+            <p>Pesquisadores, auxiliados por mateiros — os guias locais da região amazônica —, foram em busca das florestas primárias, <strong>aquelas (III)</strong> nas quais houve pouca ou nenhuma interferência humana, e constataram que <strong>nelas (IV)</strong> não se encontrava o cupuaçu.</p>
+            <p>Se o cupuaçu não nascia "naturalmente" em áreas de fraca interferência humana, era razoável supor que <strong>ele (V)</strong> seria uma variante domesticada do cupuí, desenvolvida pelos antigos ocupantes da Amazônia.</p>
+            <p>Como muitas civilizações antigas, os pré-colombianos se valiam de técnicas elaboradas para cruzar os melhores espécimes vegetais, com a finalidade de obter frutas e grãos aprimorados — é <strong>isso (VI)</strong> que Charles Darwin chamou de "seleção artificial". Foi assim que, a partir do mirrado cupuí, os indígenas do Rio Negro desenvolveram o cupuaçu, fruta mais gorda.</p>
+            <p>A análise genética também permitiu datar o processo original de domesticação do cupuaçu em meados do Holoceno, época geológica iniciada há cerca de 11 mil anos e <strong>na qual (VII)</strong> vivemos ainda hoje. Uma segunda fase da domesticação se deu mais recentemente, nos últimos dois séculos, quando a fruta se popularizou e foi introduzida em outras regiões.</p>
+            <p>Antes da colonização, a Amazônia foi um centro de domesticação e modificação de espécies selvagens. O cupuaçu, sabemos agora, é mais um entre tantos outros frutos criados a partir de técnicas complexas de manejo e cultivo utilizadas pelos povos indígenas para desenvolver novas plantas. "A mandioca, o bacuri e a castanha-do-pará são alguns exemplos de frutos <strong>que (VIII)</strong> foram manipulados por <strong>eles (IX)</strong>", diz Matheus Colli-Silva, da USP, responsável pela descoberta. Desenvolvidas há milhares de anos, essas técnicas não comprometiam a estrutura selvagem da Floresta Amazônica. O desmatamento só viria com a ocupação europeia.</p>`
     }
+  };
 
-    function runStep() {
-      if (stepIndex >= steps.length) {
-        setTimeout(() => {
-          loader.classList.add('fade-out');
-          setTimeout(() => { window.location.href = TARGET_URL; }, 500);
-        }, 300);
-        return;
+  const VISUALS = {
+    '2026_03': `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+      <p class="text-xs font-semibold text-slate-500 mb-3">Gráficos de setor das alternativas (Labradores | Golden Retriever | Outras raças):</p>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center text-[11px]">
+        <div class="p-2 bg-white rounded-xl border border-slate-200"><strong class="block text-slate-800 mb-1">(A)</strong><svg viewBox="0 0 64 64" class="w-14 h-14 mx-auto"><circle cx="32" cy="32" r="28" fill="#CBD5E1"/><path d="M32 32 L32 4 A28 28 0 0 1 45 7 Z" fill="#475569"/><path d="M32 32 L45 7 A28 28 0 0 1 60 32 Z" fill="#FFFFFF" stroke="#94A3B8"/></svg><span class="block mt-1 text-slate-600">Lab: 77%<br>Gold: 8%<br>Out: 16%</span></div>
+        <div class="p-2 bg-white rounded-xl border border-slate-200"><strong class="block text-slate-800 mb-1">(B)</strong><svg viewBox="0 0 64 64" class="w-14 h-14 mx-auto"><circle cx="32" cy="32" r="28" fill="#CBD5E1"/><path d="M32 32 L32 4 A28 28 0 0 1 56 18 Z" fill="#475569"/><path d="M32 32 L56 18 A28 28 0 0 1 60 32 Z" fill="#FFFFFF" stroke="#94A3B8"/></svg><span class="block mt-1 text-slate-600">Lab: 77%<br>Gold: 16%<br>Out: 8%</span></div>
+        <div class="p-2 bg-white rounded-xl border border-slate-200"><strong class="block text-slate-800 mb-1">(C)</strong><svg viewBox="0 0 64 64" class="w-14 h-14 mx-auto"><circle cx="32" cy="32" r="28" fill="#CBD5E1"/><path d="M32 32 L32 4 A28 28 0 0 1 56 46 Z" fill="#475569"/><path d="M32 32 L56 46 A28 28 0 0 1 8 46 Z" fill="#FFFFFF" stroke="#94A3B8"/></svg><span class="block mt-1 text-slate-600">Lab: 33%<br>Gold: 33%<br>Out: 33%</span></div>
+        <div class="p-2 bg-white rounded-xl border border-slate-200"><strong class="block text-slate-800 mb-1">(D)</strong><svg viewBox="0 0 64 64" class="w-14 h-14 mx-auto"><circle cx="32" cy="32" r="28" fill="#CBD5E1"/><path d="M32 32 L32 4 A28 28 0 0 1 45 7 Z" fill="#475569"/><path d="M32 32 L45 7 A28 28 0 0 1 59 36 Z" fill="#FFFFFF" stroke="#94A3B8"/></svg><span class="block mt-1 text-slate-600">Lab: 74%<br>Gold: 8%<br>Out: 18%</span></div>
+        <div class="p-2 bg-white rounded-xl border border-slate-200"><strong class="block text-slate-800 mb-1">(E)</strong><svg viewBox="0 0 64 64" class="w-14 h-14 mx-auto"><circle cx="32" cy="32" r="28" fill="#CBD5E1"/><path d="M32 32 L32 4 A28 28 0 0 1 58 22 Z" fill="#475569"/><path d="M32 32 L58 22 A28 28 0 0 1 59 36 Z" fill="#FFFFFF" stroke="#94A3B8"/></svg><span class="block mt-1 text-slate-600">Lab: 74%<br>Gold: 18%<br>Out: 8%</span></div>
+      </div></div>`,
+    '2026_14': `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-sm text-slate-700 space-y-2">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Tirinha: Piteco & Horácio (Maurício de Sousa)</div>
+      <p><strong>Quadro 1:</strong> Piteco observa uma pedra estalando ("PLIC TRIC PLIC") e diz: <em>"A pedra está estalando! Que maluquice é esta? Nossa! Credo!"</em></p>
+      <p><strong>Quadro 2:</strong> Sai um pequeno dinossauro da casca. Piteco diz: <em>"Ora, ora! Quem diria? Era um ovo de dinossauro semi-enterrado... E está picando!"</em></p>
+      <p><strong>Quadro 3:</strong> Piteco se despede acenando: <em>"Bem, 'seu' bebê; até a vista... e felicidades!..."</em></p>
+      <p><strong>Quadro 4:</strong> O filhote segue Piteco apaixonado, enquanto Piteco pensa: <em>"...Mas... onde é mesmo que eu estava? Ah! Eu estudava um modo de assustar a Thuga!..."</em></p></div>`,
+    '2026_20': `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+      <div class="text-xs font-semibold text-slate-500 mb-2">Referência Geográfica (Mapa do Brasil com Rosa dos Ventos):</div>
+      <svg viewBox="0 0 360 150" class="w-full max-w-md mx-auto bg-white rounded-xl border border-slate-200 p-2">
+        <g transform="translate(55,75)"><circle cx="0" cy="0" r="42" fill="#F8FAFC" stroke="#CBD5E1"/><line x1="0" y1="-34" x2="0" y2="34" stroke="#64748B" stroke-width="1.5"/><line x1="-34" y1="0" x2="34" y2="0" stroke="#64748B" stroke-width="1.5"/><text x="0" y="-37" text-anchor="middle" font-size="9" font-weight="bold" fill="#0F172A">N</text><text x="0" y="44" text-anchor="middle" font-size="9" font-weight="bold" fill="#0F172A">S</text><text x="41" y="3" text-anchor="middle" font-size="9" font-weight="bold" fill="#0F172A">L</text><text x="-41" y="3" text-anchor="middle" font-size="9" font-weight="bold" fill="#0F172A">O</text></g>
+        <circle cx="290" cy="65" r="6" fill="#B91C1C"/><text x="290" y="54" text-anchor="middle" font-size="10" font-weight="bold" fill="#B91C1C">Sergipe (SE)</text><text x="290" y="80" text-anchor="middle" font-size="8" fill="#64748B">Litoral Nordeste</text>
+        <circle cx="185" cy="95" r="6" fill="#0F172A"/><text x="185" y="112" text-anchor="middle" font-size="10" font-weight="bold" fill="#0F172A">Goiás (GO)</text><text x="185" y="123" text-anchor="middle" font-size="8" fill="#64748B">Centro-Oeste</text>
+        <line x1="282" y1="67" x2="195" y2="92" stroke="#B91C1C" stroke-width="2" stroke-dasharray="4 3"/></svg></div>`,
+    '2026_30': `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+      <div class="text-xs font-semibold text-slate-500 mb-2">Escala de pH e Coloração do Indicador:</div>
+      <svg viewBox="0 0 420 95" class="w-full max-w-lg mx-auto">
+        <text x="95" y="16" text-anchor="middle" font-size="11" font-weight="bold" fill="#B91C1C">pH ácido (0 a 6)</text>
+        <text x="210" y="16" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803D">neutro (7)</text>
+        <text x="325" y="16" text-anchor="middle" font-size="11" font-weight="bold" fill="#1D4ED8">pH básico (8 a 14)</text>
+        <rect x="15" y="28" width="180" height="28" rx="4" fill="#FEE2E2" stroke="#EF4444"/>
+        <rect x="195" y="28" width="30" height="28" rx="4" fill="#DCFCE7" stroke="#22C55E"/>
+        <rect x="225" y="28" width="180" height="28" rx="4" fill="#DBEAFE" stroke="#3B82F6"/>
+        <text x="105" y="46" text-anchor="middle" font-size="10" font-weight="bold" fill="#991B1B">0 • 1 • 2 • 3 • 4 • 5 • 6</text>
+        <text x="210" y="46" text-anchor="middle" font-size="11" font-weight="bold" fill="#166534">7</text>
+        <text x="315" y="46" text-anchor="middle" font-size="10" font-weight="bold" fill="#1E40AF">8 • 9 • 10 • 11 • 12 • 13 • 14</text>
+        <text x="105" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#B91C1C">VERMELHO</text>
+        <text x="210" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803D">VERDE</text>
+        <text x="315" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#1D4ED8">AZUL</text></svg></div>`,
+    '2026_45': `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-sm text-slate-700">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Cadeia alimentar simplificada do manguezal:</div>
+      <div class="flex items-center justify-center gap-2 flex-wrap text-xs sm:text-sm font-medium">
+        <span class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">Fitoplâncton</span>
+        <span class="text-slate-400">→</span>
+        <span class="px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-800">Crustáceos</span>
+        <span class="text-slate-400">→</span>
+        <span class="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">Peixes jovens</span>
+        <span class="text-slate-400">→</span>
+        <span class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800">Aves e mamíferos</span>
+      </div></div>`,
+    '2025_15': `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+      <div class="text-xs font-semibold text-slate-500 mb-2">Aparato Experimental (Balão aquecido com cravo + água → Condensador → Emulsão no béquer):</div>
+      <svg viewBox="0 0 380 120" class="w-full max-w-md mx-auto bg-white rounded-xl border border-slate-200 p-2">
+        <circle cx="65" cy="65" r="26" fill="#FEF2F2" stroke="#475569" stroke-width="2"/>
+        <text x="65" y="68" text-anchor="middle" font-size="9" font-weight="bold" fill="#0F172A">cravo + água</text>
+        <rect x="45" y="94" width="40" height="14" rx="3" fill="#94A3B8"/>
+        <path d="M65 39 L65 20 L110 20 L255 68" fill="none" stroke="#475569" stroke-width="3"/>
+        <rect x="120" y="25" width="120" height="22" rx="6" transform="rotate(18 180 36)" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+        <text x="195" y="22" font-size="9" font-weight="bold" fill="#0369A1">água fria (condensador)</text>
+        <rect x="265" y="72" width="38" height="36" rx="3" fill="#F1F5F9" stroke="#475569" stroke-width="2"/>
+        <text x="332" y="92" font-size="10" font-weight="bold" fill="#0F172A">emulsão</text></svg></div>`,
+    '2025_20': `<div class="chem-box text-center my-2">
+      <div class="text-xs text-slate-500 mb-1">Equação da Fotossíntese (com energia luminosa):</div>
+      <div class="text-sm sm:text-base font-bold text-slate-900">6 CO<sub>2</sub> + 6 H<sub>2</sub>O &rarr; C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 O<sub>2</sub></div></div>`,
+    '2025_25': `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+      <div class="text-xs font-semibold text-slate-500 mb-2">Dimensões do Dormente Prismático:</div>
+      <svg viewBox="0 0 340 100" class="w-full max-w-sm mx-auto">
+        <polygon points="30,55 190,20 280,42 120,77" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"/>
+        <polygon points="30,55 120,77 120,90 30,68" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
+        <polygon points="120,77 280,42 280,55 120,90" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
+        <text x="100" y="33" font-size="11" font-weight="bold" fill="#0F172A">2 m</text>
+        <text x="245" y="28" font-size="11" font-weight="bold" fill="#0F172A">0,24 m</text>
+        <text x="292" y="54" font-size="11" font-weight="bold" fill="#0F172A">0,16 m</text></svg></div>`
+  };
+
+  /* ============================================================
+     PROVA 2026 — 50 QUESTÕES
+  ============================================================ */
+  const EXAM_2026 = [
+    { num:1, year:'2026', answer:'D', criterion:'C1',
+      stem:`<p>A convivência com os animais mudou os seres humanos. Talvez o exemplo mais popular seja o consumo de leite: antes da domesticação animal, as pessoas naturalmente desenvolviam intolerância à lactose à medida que cresciam e não precisavam mais do leite materno. Quando os seres humanos começaram a criar gado, começaram a beber mais leite, havendo uma adaptação do sistema digestivo para o consumo do leite durante toda a vida.</p><p>A domesticação é parte da conexão humana com os animais, que percorre toda a história e conecta grandes saltos evolutivos, como o desenvolvimento de ferramentas e até da linguagem.</p><p class="font-semibold text-slate-900 mt-3">Segundo o texto, a domesticação de animais</p>`,
+      options:['ocorreu recentemente, no período medieval, e foi possível devido à invenção da linguagem e das ferramentas de pedra.','causou danos à saúde humana, que não estava preparada para o consumo de leite na vida adulta, diminuindo a expectativa média de vida do homem contemporâneo.','aumentou os níveis naturais de intolerância à lactose no homem pré-histórico devido às diferenças entre o leite materno e o leite de vaca.','contribuiu para o desenvolvimento de aspectos culturais que favoreceram a evolução humana, como a criação de ferramentas e da linguagem.','provocou saltos evolutivos que atrasaram o desenvolvimento da linguagem e da tecnologia.'] },
+    { num:2, year:'2026', answer:'C', criterion:'C1', passageId:'2026_02_03',
+      stem:`<p>De acordo com o texto e considerando que existem atualmente, no Brasil, cerca de 6,5 milhões de pessoas com deficiência visual, assinale a alternativa que apresenta a melhor aproximação da razão entre o número de cães-guia em atividade e o número de pessoas com deficiência visual em nosso país, respectivamente.</p>`,
+      options:['1 para cada 29 000','1 para cada 30 500','1 para cada 31 400','1 para cada 31 800','1 para cada 32 700'] },
+    { num:3, year:'2026', answer:'D', criterion:'C2', passageId:'2026_02_03', visualId:'2026_03',
+      stem:`<p>Com base nos dados sobre as raças, assinale a alternativa que apresenta o gráfico de setor que melhor representa a distribuição de cães-guia.</p>`,
+      options:['Labradores: 77% | Golden Retriever: 8% | Outras raças: 16%','Labradores: 77% | Golden Retriever: 16% | Outras raças: 8%','Labradores: 33% | Golden Retriever: 33% | Outras raças: 33%','Labradores: 74% | Golden Retriever: 8% | Outras raças: 18%','Labradores: 74% | Golden Retriever: 18% | Outras raças: 8%'] },
+    { num:4, year:'2026', answer:'E', criterion:'C1',
+      stem:`<blockquote class="border-l-2 border-slate-300 pl-4 italic text-slate-700 font-serif">"Meu cão me revigora toda. Sem falar que dorme às vezes aos meus pés enchendo o quarto da cálida vida úmida. O meu cão me ensina a viver. Ele só fica 'sendo'. 'Ser' é a sua atividade."<footer class="not-italic text-xs text-slate-400 mt-1">LISPECTOR, Clarice. Um sopro de vida. Rio de Janeiro: Rocco, 1999, p. 43.</footer></blockquote><p class="font-semibold text-slate-900 mt-3">Na passagem apresentada, o cão é usado como modelo a ser seguido por</p>`,
+      options:['realizar com simplicidade ações complexas, como acalentar as dores alheias e submeter-se constantemente às vontades dos outros.','sentir-se acolhido ao ser inferiorizado diante de seus superiores hierárquicos, evidenciando a aceitação de sua posição social.','manter uma atitude de inquietação constante diante da existência, levando-o a revigorar a sociedade em que se encontra.','regozijar-se diante da possibilidade de tornar um outro indivíduo tenso pela simples companhia que pode oferecer.','viver com plenitude sua existência, sem se deixar levar por infrutíferas angústias durante esse processo.'] },
+    { num:5, year:'2026', answer:'A', criterion:'C3',
+      stem:`<p>Uma das primeiras domesticações de gatos aconteceu no antigo Egito. Os gatos, felinos menores, viviam entre os humanos, sendo essenciais para a sociedade egípcia na proteção contra pragas de casas e de celeiros.</p><p>Já os felinos maiores, principalmente leões e leopardos, eram admirados por suas qualidades, sendo, muitas vezes, símbolos da realeza e de alguns deuses do panteão egípcio.</p><p>Por meio da observação, os egípcios vieram a admirar os felinos pela sua natureza complexa e dual. Para eles, esses animais combinavam graça, fertilidade e cuidado suave com agressão, rapidez e perigo. Os deuses relacionados a essas qualidades eram frequentemente representados com características felinas.</p><p class="font-semibold text-slate-900 mt-3">A partir da leitura do texto, é correto concluir que</p>`,
+      options:['os egípcios observavam nos felinos algumas características que consideravam admiráveis, como graça, fertilidade, cuidado e rapidez, e as projetavam em seus deuses.','os felinos eram importantes para a sociedade egípcia apenas por suas funções práticas, como o controle de pragas em casas e em celeiros.','a admiração dos egípcios se restringia aos felinos menores, que viviam entre os humanos e eram considerados símbolos de realeza.','a observação atenta levou os egípcios a considerar os felinos uma espécie contraditória cujas características de personalidade deveriam ser evitadas.','as divindades egípcias representavam ideais nobres e estavam relacionadas à crença de que os seres humanos são superiores aos animais.'] },
+    { num:6, year:'2026', answer:'E', criterion:'C5',
+      stem:`<p>A convivência com pets pode ajudar no desenvolvimento afetivo e psicológico, aumentando a produção de endorfina no organismo, minimizando os efeitos da depressão, da dor e da ansiedade.</p><p>Pesquisas revelam que 80% das pessoas se sentem menos solitárias ao conviver com um animal de estimação e que o ato de fazer carinho em um animal é capaz de diminuir a frequência cardíaca e a pressão sanguínea de uma pessoa. Entre os efeitos positivos de intervenções assistidas realizadas com animais e destinadas a crianças, estão melhora na convivência social, na capacidade de concentração e nas habilidades de comunicação.</p><p class="font-semibold text-slate-900 mt-3">De acordo com o texto, a convivência entre crianças e animais acarreta</p>`,
+      options:['aumento da produção de endorfina no organismo, tornando dispensável qualquer tipo de acompanhamento emocional.','dependência emocional tão intensa que a criança rejeita completamente o convívio social, isolando-se do mundo.','redução da necessidade de tomar medicamentos, de fazer exercícios físicos e de se preocupar com alimentação saudável.','desfavorecimento do desenvolvimento da capacidade de organização, uma vez que ajuda a criança a criar uma rotina.','melhora habilidades de convivência social e de comunicação, contribuindo para o desenvolvimento afetivo e psicológico.'] },
+    { num:7, year:'2026', answer:'E', criterion:'C2',
+      stem:`<p>A cachorrinha Laika, lançada no satélite russo Sputnik 2, em 1957, não retornou. Entre 1948 e 1961, União Soviética (URSS) e Estados Unidos (EUA) enviaram 65 animais ao espaço, sendo 48 cães, 15 macacos e 2 coelhos. Vinte e sete deles morreram em acidentes devido a circunstâncias imprevistas durante a empreitada.</p><p>O envio de animais não humanos ao espaço começou a cessar com o lançamento de pessoas. Yuri Gagarin, que ficou uma hora e meia no espaço em 1961, brincou uma vez dizendo que foi, ao mesmo tempo, a "primeira pessoa e o último cachorro no espaço".</p><p class="font-semibold text-slate-900 mt-3">O processo histórico referido no texto é característico do período conhecido como</p>`,
+      options:['Primeira Revolução Industrial.','Segunda Guerra Mundial.','Reconstrução Europeia.','Grandes Navegações.','Guerra Fria.'] },
+    { num:8, year:'2026', answer:'D', criterion:'C1', passageId:'2026_08_12',
+      stem:`<p>Segundo o texto, é correto afirmar que</p>`,
+      options:['o vocábulo "xerimbabos", cujo sentido equivale a "entes muito amados", é usado para se referir às crianças que desenvolvem afeto pelos animais silvestres.','o movimento repentino de ataque do bicho-preguiça traumatizou as irmãs Yzuahy e Ywàna, desacostumadas ao convívio com a natureza local.','a relação afetiva desenvolvida entre os animais silvestres e os domésticos acarretou desequilíbrio ecológico para a comunidade indígena.','a relação com a fauna e a flora é essencial para uma vivência harmônica na sociedade em que as irmãs residem.','o cuidado com a fauna local realizado pelos indígenas introduziu o conceito de "animais domésticos" à comunidade.'] },
+    { num:9, year:'2026', answer:'D', criterion:'C2', passageId:'2026_08_12',
+      stem:`<p>Além dos animais citados no texto, muitos grupos indígenas ainda consideram águias, corujas, sabiás, raposas, cobras e tartarugas como animais sagrados, sendo a onça um símbolo cultural e espiritual, vista como a guardiã da floresta.</p><p class="font-semibold text-slate-900 mt-2">Sobre os animais citados, é correto afirmar que</p>`,
+      options:['as aves se caracterizam por serem animais carnívoros, dotados de bico forte e curvo, com garras afiadas, com pelos e escamas no corpo e nas patas.','a relação dos indígenas com os xerimbabos tem o objetivo de garantir a criação desses animais em cativeiro para o abate diário e a alimentação da comunidade.','os xerimbabos são muito queridos pelos indígenas e, apesar de estarem em cativeiro, são cuidados com muito respeito e soltos na floresta quando em perigo de extinção.','a onça é considerada a guardiã da floresta, ocupa o topo da cadeia alimentar por se alimentar de herbívoros maiores e de predadores menores, mantendo dessa forma o equilíbrio ambiental.','os animais considerados sagrados pelos indígenas se caracterizam por serem carnívoros e por conseguirem manter a temperatura corporal constante, independentemente da temperatura do ambiente.'] },
+    { num:10, year:'2026', answer:'E', criterion:'C2', passageId:'2026_08_12',
+      stem:`<p>As expressões destacadas no texto ("Certa manhã" / "Quando", "na mata", "com o seu bando", "Nas aldeias") denotam, respectivamente,</p>`,
+      options:['tempo, origem, causa e lugar.','condição, destino, instrumento e causa.','consequência, origem, companhia e tempo.','condição, destino, ferramenta e causa.','tempo, lugar, companhia e lugar.'] },
+    { num:11, year:'2026', answer:'C', criterion:'C1', passageId:'2026_08_12',
+      stem:`<p>Na passagem <em>"quando cresceu, ficou livre e acabou indo com o seu bando"</em>, a expressão <strong>"acabou indo"</strong> aponta</p>`,
+      options:['uma ação inacabada que é realizada recorrentemente.','uma ação inacabada que se prolonga infinitamente.','uma ação finalizada que é enCHPizada ao terminar.','o início de uma ação que se realiza rapidamente.','o desenvolvimento de uma ação que não se concretiza.'] },
+    { num:12, year:'2026', answer:'D', criterion:'C2', passageId:'2026_08_12',
+      stem:`<p>O pronome <u>eles</u>, sublinhado no quarto parágrafo do texto (<em>"A relação com eles é de cuidado e de respeito..."</em>), refere-se aos termos</p>`,
+      options:['"territórios" e "pets".','"pets" e "adultos".','"indígenas" e "animais".','"pets" e "animais".','"territórios" e "adultos".'] },
+    { num:13, year:'2026', answer:'A', criterion:'C2',
+      stem:`<p>Um município deseja implementar um projeto de equoterapia que terá uma equipe multidisciplinar e 12 cavalos preparados especialmente para as atividades. Os atendimentos acontecerão de terça a sexta-feira, e cada pessoa assistida deverá realizar duas sessões por semana, tendo cada sessão duração de 30 minutos.</p><p>Sabendo que cada cavalo não pode trabalhar mais do que 3 horas por dia, o número máximo de pessoas que poderão ser atendidas, por semana, pelo projeto é</p>`,
+      options:['144.','180.','288.','360.','576.'] },
+    { num:14, year:'2026', answer:'D', criterion:'C3', visualId:'2026_14',
+      stem:`<p>Criado por Maurício de Sousa na década de 1960, Horácio é um adorável filhote de Tiranossauro Rex.</p><p>Embora o personagem faça um grande sucesso desde sua criação, há um erro científico na tirinha, uma vez que</p>`,
+      options:['filhotes de répteis carnívoros, como o Tiranossauro Rex, não se desenvolviam em ovos, mas no útero das fêmeas, como ocorre com os mamíferos.','os dinossauros, embora convivessem harmonicamente com os seres humanos, não eram capazes de manter relações de afeto com as pessoas.','o Tiranossauro Rex, assim como as aves, tinha o hábito instintivo de enterrar inteiramente seus ovos para protegê-los dos predadores.','os dinossauros foram extintos há milhões de anos, muito antes da aparição dos primeiros hominídeos na Terra.','as evidências paleontológicas indicam que as fêmeas de Tiranossauros Rex não se afastavam de seus ovos, já que eram animais domésticos.'] },
+    { num:15, year:'2026', answer:'A', criterion:'C2', passageId:'2026_15_16',
+      stem:`<p>O principal produto gasoso formado no processo mencionado é</p>`,
+      options:['dióxido de carbono (CO<sub>2</sub>).','monóxido de carbono (CO).','nitrogênio (N<sub>2</sub>).','hidrogênio (H<sub>2</sub>).','ozônio (O<sub>3</sub>).'] },
+    { num:16, year:'2026', answer:'B', criterion:'C4', passageId:'2026_15_16',
+      stem:`<p>O oxigênio e a glicose são classificados, respectivamente, como</p>`,
+      options:['substância composta e substância simples.','substância simples e substância composta.','substância composta e substância composta.','substância composta e mistura.','substância simples e mistura.'] },
+    { num:17, year:'2026', answer:'C', criterion:'C2',
+      stem:`<p>Alfred Wegener foi um climatologista alemão que desenvolveu a teoria da Deriva Continental, apresentada em 1912. Em 1915, publicou o livro <em>A origem dos Continentes e dos Oceanos</em>, no qual defendeu que os continentes estiveram todos unidos no passado, constituindo o supercontinente Pangeia, rodeado pelo oceano Pantalassa. Posteriormente, a Pangeia sofreu fragmentações sucessivas, originando os continentes atuais.</p><p class="font-semibold text-slate-900 mt-3">Um dos argumentos de Wegener que fundamenta sua teoria é de base paleontológica e se respalda na existência de</p>`,
+      options:['água doce presente em todos os continentes.','formações geomorfológicas similares em continentes diferentes.','fósseis idênticos encontrados em continentes hoje afastados.','destroços de navios localizados ao longo das costas oceânicas.','justaposição entre as linhas de costa da Ásia e da América do Sul.'] },
+    { num:18, year:'2026', answer:'A', criterion:'C3',
+      stem:`<p>A Terra pode ser considerada um grande ímã, em que o polo Norte magnético está próximo ao polo Sul geográfico e, por sua vez, o polo Sul magnético está próximo ao polo Norte geográfico.</p><p>Diversos animais, como as aves, possuem magnetorrecepção, capacidade de perceber o campo geomagnético, permitindo orientar-se durante o voo em relação à sua localização (altitude, direção e sentido de deslocamento).</p><p class="font-semibold text-slate-900 mt-3">Suponha que uma ave com essa capacidade migre diretamente do Canadá até o Brasil. Nessas condições, é correto afirmar que a ave</p>`,
+      options:['se desloca de uma posição próxima ao polo Sul magnético no sentido do polo Sul geográfico.','se desloca em trajetória retilínea traçada pelas linhas de campo geográfico.','se desloca em uma trajetória paralela às linhas latitudinais.','usa glândulas, células ou proteínas como bússolas elétricas.','usam o sistema de geoposicionamento denominado GPS.'] },
+    { num:19, year:'2026', answer:'E', criterion:'C2',
+      stem:`<p>As aves conhecidas como pisco-de-peito-ruivo, ao migrarem, conseguem retornar ao exato ponto de onde partiram, pois percebem o campo magnético da Terra que, próximo à sua superfície, tem densidade média de fluxo magnético estimada em 50 &mu;T — cerca de um centésimo da força de um ímã de geladeira.</p><p class="font-semibold text-slate-900 mt-3">Sabendo que 1 &mu;T = 1 &times; 10<sup>&minus;6</sup> T, assinale a alternativa que apresenta corretamente, em notação científica, a densidade média de fluxo magnético de um ímã de geladeira, em T.</p>`,
+      options:['5,0 &times; 10<sup>&minus;9</sup>','0,5 &times; 10<sup>&minus;6</sup>','5,0 &times; 10<sup>&minus;6</sup>','0,5 &times; 10<sup>&minus;3</sup>','5,0 &times; 10<sup>&minus;3</sup>'] },
+    { num:20, year:'2026', answer:'C', criterion:'C4', visualId:'2026_20',
+      stem:`<p>O domínio morfoclimático do Cerrado abriga diversas espécies da fauna. Somente de aves, são estimadas quase 900 espécies. Porém, apenas cerca de 40 espécies são endêmicas, ou seja, ocorrem apenas em seu domínio. Isso se deve ao CHPo de o Cerrado abrigar diversas aves migratórias.</p><p>O beija-flor-preto é uma ave característica da Mata Atlântica, mas que migra para o interior do país, visitando as flores do Cerrado.</p><p class="font-semibold text-slate-900 mt-3">Com base no mapa, se um beija-flor-preto migrar de uma área de Mata Atlântica, localizada em Sergipe, para uma área de Cerrado, em Goiás, ele voará no sentido</p>`,
+      options:['Noroeste.','Nordeste.','Sudoeste.','Sudeste.','Leste.'] },
+    { num:21, year:'2026', answer:'D', criterion:'C1', passageId:'2026_21_24',
+      stem:`<p>A letra da canção nos remete à</p>`,
+      options:['ameaça que os pássaros representam aos seres humanos.','relação harmoniosa entre os seres humanos e a natureza.','preocupação com as doenças transmitidas por pássaros.','destruição da natureza causada pelos seres humanos.','necessidade de construção de viveiros nas florestas.'] },
+    { num:22, year:'2026', answer:'E', criterion:'C1', passageId:'2026_21_24',
+      stem:`<p>O título da canção apresentada (<em>Passaredo</em>) se justifica pela</p>`,
+      options:['ação de expulsão dos seres humanos do meio ambiente.','dimensão dos versos, ressaltando a velocidade do desmatamento.','sonoridade das vogais fechadas que remetem à melancolia da canção.','repetição inicial de termos, expressando a posição dos animais nas árvores.','enumeração de substantivos, indicando a diversidade de aves existentes.'] },
+    { num:23, year:'2026', answer:'A', criterion:'C2', passageId:'2026_21_24',
+      stem:`<p>Assinale a alternativa que apresenta um sinônimo para o termo destacado em negrito na canção (<em>"<strong>Que</strong> o homem vem aí"</em>).</p>`,
+      options:['porque','ainda que','desde que','contanto que','à medida que'] },
+    { num:24, year:'2026', answer:'C', criterion:'C3', passageId:'2026_21_24',
+      stem:`<p>A canção apresentada se utiliza tanto de imperativos, como em "some", "anda" e "te esconde", quanto de vocativos, como em "rolinha", "andorinha" e "bem-te-vi", com o objetivo de</p>`,
+      options:['expressar as emoções vivenciadas pelo eu lírico diante do canto dos pássaros.','manter um diálogo necessário com a natureza para a preservação da humanidade.','persuadir os interlocutores a realizarem ações para protegê-los de uma iminente ameaça.','evidenciar o domínio de estruturas poéticas que valorizam a sonoridade dos versos.','ensinar os leitores sobre a diversidade de espécies existentes na flora brasileira.'] },
+    { num:25, year:'2026', answer:'E', criterion:'C1',
+      stem:`<p>A águia-de-asa-redonda é uma ave de rapina com uma das visões mais poderosas do reino animal. Estima-se que essa ave consiga reconhecer um roedor a 5 000 m de altitude, em parte devido à altíssima densidade de cones na fóvea do olho. Na águia, os cones de tipos azul, verde, vermelho e duplos totalizam cerca de 1 milhão/mm<sup>2</sup>, enquanto o ser humano possui, aproximadamente, 200 000/mm<sup>2</sup>. Além da visão tetracromática, a águia possui fotossensibilidade ao espectro UV e filtros naturais para luz polarizada.</p><p class="font-semibold text-slate-900 mt-3">Baseando-se no texto, sobre essa águia é correto afirmar que</p>`,
+      options:['enxerga, em período diurno, todas as presas na mesma cor acinzentada.','o CHPo de possuir cones duplos a impede de visualizar quaisquer cores.','o ser humano leva vantagem ao perceber também o espectro infravermelho.','a acuidade visual dela é, aproximadamente, cinco vezes inferior à de um ser humano com visão normal.','a capacidade de ela enxergar mais cores com melhor definição é superior à do ser humano.'] },
+    { num:26, year:'2026', answer:'E', criterion:'C2',
+      stem:`<p>O guano é um fertilizante orgânico natural, rico em nitrogênio, fósforo e potássio, proveniente das fezes de aves migratórias atraídas pela grande quantidade de peixes existentes no litoral norte do Chile, fazendo dessa região um grande depósito desse material.</p><p>Essa profusão de peixes está relacionada ao fenômeno da Ressurgência, consequência da ação de uma corrente marítima fria. A ausência de chuvas naquela região também resulta dessa corrente, contribuindo para que o material fecal não perca suas propriedades químicas.</p><p class="font-semibold text-slate-900 mt-3">De acordo com o texto, a corrente marítima citada é a</p>`,
+      options:['da Califórnia.','da Antártica.','de Benguela.','do Brasil.','do Peru.'] },
+    { num:27, year:'2026', answer:'A', criterion:'C2',
+      stem:`<p>Em algumas espécies de aves, o design das penas permite alterar a trajetória da luz devido à presença de conjuntos de nanoestruturas semelhantes a cristais (iridescência ou coloração estrutural), ligadas a estruturas denominadas melanossomos.</p><p>Considere que as penas de um tipo de ave possuem melanossomos cilíndricos cujo diâmetro mede 300 nm e altura 500 nm.</p><p class="font-semibold text-slate-900 mt-3">Assinale a alternativa que apresenta a expressão matemática que deve ser multiplicada pelo número irracional &pi; para calcular o volume desse melanossomo, em nm<sup>3</sup>.</p>`,
+      options:['150<sup>2</sup> &times; 500','250<sup>2</sup> &times; 300','300<sup>2</sup> &times; 500','500<sup>2</sup> &times; 300','600<sup>2</sup> &times; 500'] },
+    { num:28, year:'2026', answer:'E', criterion:'C4',
+      stem:`<p>A água (H<sub>2</sub>O) é indispensável para a sobrevivência dos animais. Ela atua como solvente no corpo, transporta nutrientes e regula a temperatura corporal.</p><p class="font-semibold text-slate-900 mt-3">Sobre a água, é correto afirmar que é</p>`,
+      options:['uma mistura de átomos de hidrogênio e oxigênio.','uma mistura dos gases hidrogênio e oxigênio.','um composto formado por 3 elementos químicos.','um composto formado por 1 molécula de hidrogênio e 1 de oxigênio.','um composto formado pela união de 2 átomos de hidrogênio com 1 átomo de oxigênio.'] },
+    { num:29, year:'2026', answer:'B', criterion:'C3',
+      stem:`<p>Os ratões-do-banhado (<em>Myocastor coypus</em>) são animais nativos da América do Sul, onde vivem nas margens de lagos e rios. Possuem pelos, longa cauda cilíndrica e patas palmeadas. São mais ágeis na água do que em terra. Uma característica distintiva são seus grandes dentes frontais cor de laranja devido à presença de ferro no esmalte.</p><p>Esses animais podem ser utilizados na produção de carne e de peles. Quando retirados de suas regiões de origem, podem se tornar espécies invasoras, porque se adaptam rapidamente aos locais onde são introduzidos, reproduzindo-se com eficiência na ausência de predadores e causando desequilíbrios nos ecossistemas.</p><p class="font-semibold text-slate-900 mt-3">Sobre os animais citados no texto, é correto afirmar que</p>`,
+      options:['se adaptam ao meio ambiente em que são introduzidos, pois são mamíferos primatas facilmente domesticáveis, o que acarreta um grande equilíbrio do ecossistema local.','podem ser utilizados como fonte de proteína animal e possuem adaptações que permitem a movimentação na água, apesar de serem mamíferos terrestres.','dilaceram a carne das presas, pois são mamíferos carnívoros com dentes caninos pontiagudos e muito resistentes devido à presença de ferro.','pertencem ao grupo dos mamíferos ruminantes, pois possuem a capacidade de engolir e de mastigar o mesmo alimento mais de uma vez.','atuam no equilíbrio ecológico da fauna e da flora das matas e das florestas independentemente das regiões onde foram introduzidos.'] },
+    { num:30, year:'2026', answer:'D', criterion:'C4', visualId:'2026_30',
+      stem:`<p>O pH é uma escala de acidez para identificar o caráter ácido ou básico de uma solução. Esse caráter também pode ser identificado com o auxílio de um indicador ácido-base, que muda de cor em função da acidez da solução em análise.</p><p>O suco gástrico, presente no estômago de humanos e de muitos animais, é uma solução que auxilia na digestão dos alimentos e apresenta pH = 2.</p><p class="font-semibold text-slate-900 mt-3">Podemos afirmar corretamente que, em presença de suco gástrico, o indicador apresentará cor</p>`,
+      options:['azul, pois se trata de uma solução de caráter básico.','azul, pois se trata de uma solução de caráter ácido.','verde, pois se trata de uma solução neutra.','vermelha, pois se trata de uma solução de caráter ácido.','vermelha, pois se trata de uma solução de caráter básico.'] },
+    { num:31, year:'2026', answer:'A', criterion:'C2', passageId:'2026_31_32',
+      stem:`<p>Com base nesses dados, podemos afirmar corretamente que</p>`,
+      options:['a manada foi 20 km/dia mais rápida que os humanos.','a manada foi 40 km/dia mais lenta que os humanos.','a manada foi 20 km/dia mais lenta que os humanos.','os humanos foram 40 km/dia mais lentos que a manada.','os humanos foram 20 km/dia mais rápidos que a manada.'] },
+    { num:32, year:'2026', answer:'E', criterion:'C2', passageId:'2026_31_32',
+      stem:`<p>A migração citada ocorre em função do ciclo da água. É correto afirmar que o princípio físico relacionado a esse ciclo está associado</p>`,
+      options:['à aceleração centrípeta dos ventos tropicais.','à diminuição da pressão atmosférica no solo.','ao aquecimento constante de rochas vulcânicas.','ao vasto aumento da umidade relativa nos desertos.','à evaporação e à condensação provocadas pela energia solar.'] },
+    { num:33, year:'2026', answer:'B', criterion:'C1', passageId:'2026_33_34',
+      stem:`<p>Com base no texto, é correto afirmar que a tilápia é</p>`,
+      options:['nativa da região Nordeste do Brasil, especificamente do Ceará.','rica em vitaminas e minerais, podendo ser utilizada na medicina.','cultivada em tanques de água salgada no interior da região Sudeste.','o principal produto de exportação do Brasil desde a década de 1990.','produzida e comercializada pelo Departamento de Obras Contra as Secas.'] },
+    { num:34, year:'2026', answer:'A', criterion:'C2', passageId:'2026_33_34',
+      stem:`<p>Sobre o peixe citado no texto, assinale a alternativa correta.</p>`,
+      options:['Ao ser consumido, a presença de ferro nesses peixes favorece a formação dos glóbulos vermelhos no sangue humano.','A pele desses peixes, ao ser utilizada em queimaduras de 2º e 3º graus, impede a cicatrização da área lesada no corpo humano.','Ao ser consumido, a vitamina D presente nesses peixes é importante para prevenir doenças em crianças, tais como o escorbuto e o sarampo.','Ao ser consumido, a quantidade baixa de proteínas nesses peixes favorece o ganho de massa magra e fortalece o tecido muscular.','Ao ser consumido, a presença de minerais como cálcio e zinco nesses peixes ajuda a prevenir o aparecimento de tromboses, a febre amarela e a prisão de ventre nas pessoas idosas.'] },
+    { num:35, year:'2026', answer:'A', criterion:'C2',
+      stem:`<p>A hemoglobina é uma proteína presente no sangue de animais vertebrados. Ela contém ferro, responsável pelo transporte de oxigênio e representado por: <sup>56</sup><sub>26</sub>Fe.</p><p class="font-semibold text-slate-900 mt-3">Sobre esse elemento, é correto afirmar que apresenta</p>`,
+      options:['número de massa 56.','número atômico 30.','30 prótons.','56 elétrons.','26 nêutrons.'] },
+    { num:36, year:'2026', answer:'D', criterion:'C4', passageId:'2026_36_37',
+      stem:`<p>Baseando-se no texto, é correto afirmar que</p>`,
+      options:['os feromônios são compostos produzidos por alguns animais, não sendo encontrados nos seres humanos.','não é possível produzir feromônios em laboratório para usos específicos.','utiliza-se, na agricultura, o feromônio de trilha do percevejo escuro para atrair predadores desse inseto.','o feromônio sintetizado para controlar pragas no milho apresenta fórmula molecular C<sub>8</sub>H<sub>16</sub>O<sub>2</sub>.','o feromônio representado tem, em sua estrutura, 15 átomos de hidrogênio e um átomo de oxigênio.'] },
+    { num:37, year:'2026', answer:'C', criterion:'C5', passageId:'2026_36_37',
+      stem:`<p>O uso desses compostos, na agricultura, está associado</p>`,
+      options:['à contaminação do solo e dos lençóis freáticos, causando danos irreversíveis ao meio ambiente.','à exterminação de todos os insetos da área agrícola, incluindo polinizadores como abelhas.','às alternativas sustentáveis, porque são específicos para o alvo-praga.','à sua toxidade para humanos e animais, representando um risco à saúde pública.','à produção de grande quantidade de produtos químicos industriais, contribuindo para a poluição do ar.'] },
+    { num:38, year:'2026', answer:'E', criterion:'C3',
+      stem:`<p>Em 2019, o Earthwatch Institute declarou que as abelhas são os seres vivos mais importantes do planeta, durante uma reunião da Royal Geographical Society de Londres. Essa declaração está associada ao CHPo de as abelhas serem os principais seres vivos responsáveis por polinizar cerca de 75% das culturas alimentares do mundo.</p><p>No entanto, vários estudos demonstram que as abelhas enfrentam risco de extinção devido a CHPores como o desmatamento, o uso de agrotóxicos, a exposição a parasitas e as mudanças climáticas.</p><p class="font-semibold text-slate-900 mt-3">Baseando-se no texto, é correto afirmar que</p>`,
+      options:['a pulverização de agrotóxicos e o uso de inseticidas alteram o material genético das abelhas, deixando-as lentas, sem asas, com maior capacidade de polinização e de produção de mel.','o desmatamento beneficia a formação de enxames e a construção de novos ninhos de abelhas devido ao aumento da disponibilidade de alimento.','o aumento do número de flores encurta o tempo de vida das abelhas, causando a redução da reprodução das plantas.','a ocorrência de doenças prejudiciais à visão e à memória de navegação das abelhas aumenta a capacidade de elas retornarem às colmeias.','o uso de agrotóxicos na agricultura para o controle de pragas acarreta a diminuição da população de abelhas, interferindo na polinização natural.'] },
+    { num:39, year:'2026', answer:'C', criterion:'C2',
+      stem:`<p>Os povos inuítes, que habitam a região do Círculo Polar Ártico, aprenderam a importância do uso de certos tipos de peles para o isolamento térmico por meio da observação dos animais locais. Uma aplicação desse aprendizado é a confecção de roupas feitas com pele de caribu (rena) que ajuda a manter a temperatura corporal aproximadamente constante.</p><p class="font-semibold text-slate-900 mt-3">Assinale a alternativa que justifica corretamente o equilíbrio térmico estabelecido.</p>`,
+      options:['A alta capacidade de absorção de moléculas de água pela pele é a responsável por evitar a sudorese.','A perda de calor da pele do corpo para o ambiente é a responsável por manter o corpo aquecido.','A pele auxilia no equilíbrio térmico devido à convecção, mantendo o corpo aquecido.','A reflexão total da radiação solar recebida pelo corpo aumenta a temperatura corporal.','A presença de proteínas vivas isolantes na pele é a responsável por facilitar a transferência térmica.'] },
+    { num:40, year:'2026', answer:'E', criterion:'C2',
+      stem:`<p>Alguns povos nômades do deserto do Saara utilizam camelos como meio de transporte. Esses animais têm a capacidade de caminhar longas distâncias sobre areia fofa sem afundar.</p><p class="font-semibold text-slate-900 mt-3">Podemos afirmar corretamente que essa capacidade está relacionada ao princípio físico da</p>`,
+      options:['radiação solar, pois a areia úmida auxilia na sustentação do animal.','gravidade, pois os desertos apresentam uma diminuição da gravidade local.','condutividade térmica, pois os cascos são constituídos de uma resina isolante.','resistividade elétrica, pois a areia apresenta sílica, um bom condutor de eletricidade.','pressão superficial, pois os cascos amplos distribuem o peso do animal e da sua carga.'] },
+    { num:41, year:'2026', answer:'B', criterion:'C1',
+      stem:`<p>Durante a Idade Média, os mapas eram frequentemente adornados com representações de monstros marinhos. Essas criaturas refletiam tanto o medo quanto a fascinação pelo desconhecido. Além disso, eram utilizadas para ilustrar os perigos do mar e das terras inexploradas.</p><p>Com o avanço da ciência e da exploração marítima, as representações de monstros marinhos nos mapas começaram a desaparecer. Estudos mais precisos e relatos confiáveis substituíram as lendas e as superstições. A biologia marinha ajudou a desmistificar muitas dessas criaturas. Mapas posteriores focaram-se mais em precisão e detalhes geográficos.</p><p class="font-semibold text-slate-900 mt-3">A partir da leitura do texto, é correto afirmar que</p>`,
+      options:['os mapas da Idade Média retratavam as características monstruosas dos animais marinhos, demonstrando uma visão científica precisa em relação a esses seres.','a visão medieval sobre os animais marinhos era determinada por medo e superstição, e foi substituída pelo olhar científico na medida em que avançaram as expedições marítimas e os conhecimentos sobre biologia marinha.','a fascinação pelo desconhecido evitou que os europeus da Idade Média se dedicassem ao estudo sistemático dos animais marinhos e impediu que essas criaturas fossem estudadas até a contemporaneidade.','a cartografia medieval se baseou em relatos confiáveis para produzir mapas precisos em que as representações de monstros marinhos desmistificavam essas criaturas.','o objetivo da cartografia é alertar os navegantes para os perigos do desconhecido, evitando os deslocamentos por mar, habitat ocupado por monstros marinhos.'] },
+    { num:42, year:'2026', answer:'C', criterion:'C2',
+      stem:`<p>Uma das formas de participar ativamente da sociedade como cidadão responsável é impedir a propagação de desinformação causada por <em>fake news</em>. Certa vez, uma jovem recebeu, por uma de suas mídias sociais, uma mensagem que afirmava:</p><blockquote class="border-l-2 border-amber-400 bg-amber-50/60 p-3 rounded-r-xl text-sm text-slate-700 my-2">"Fenômeno do equinócio nos atingirá nos próximos 5 dias e trará calor ao Brasil. Permaneça com os animais dentro de casa, especialmente a partir das 11h. Às 16h, todos os dias, a temperatura irá flutuar e pode atingir 40 graus Celsius."</blockquote><p class="font-semibold text-slate-900 mt-3">Para verificar a veracidade da mensagem, a atitude mais adequada é</p>`,
+      options:['compartilhar imediatamente com todos os contatos, pois a informação pode salvar vidas.','ignorar completamente a mensagem e não se preocupar com o tema.','consultar fontes oficiais e confiáveis (como INMET e órgãos de meteorologia) antes de compartilhar.','acreditar na mensagem, pois foi enviada por uma pessoa conhecida.','repassar apenas para os familiares, evitando divulgação em massa.'] },
+    { num:43, year:'2026', answer:'B', criterion:'C2', passageId:'2026_43_44',
+      stem:`<p>Considerando que a ave percorreu 12 000 km em 20 dias de voo efetivo, a velocidade média de deslocamento, em km/dia, foi de</p>`,
+      options:['400 km/dia.','600 km/dia.','800 km/dia.','1 000 km/dia.','1 200 km/dia.'] },
+    { num:44, year:'2026', answer:'D', criterion:'C3', passageId:'2026_43_44',
+      stem:`<p>Sobre a orientação das aves migratórias, é correto afirmar que</p>`,
+      options:['depende exclusivamente da posição do Sol, sendo impossível em noites nubladas.','é garantida por um único sentido (o magnético), sem participação de outros estímulos.','independe de CHPores ambientais, sendo determinada apenas geneticamente.','resulta da integração de múltiplas pistas sensoriais (visuais, olCHPivas e magnéticas).','é idêntica em todas as espécies, sem variações entre grupos de aves.'] },
+    { num:45, year:'2026', answer:'C', criterion:'C2', passageId:'2026_45_46', visualId:'2026_45',
+      stem:`<p>Nos manguezais, a grande disponibilidade de nutrientes e a proteção contra predadores fazem desses ambientes locais de</p>`,
+      options:['reprodução exclusiva de aves marinhas.','formação de recifes de corais.','berçário natural para peixes e crustáceos.','acúmulo de resíduos industriais.','extinção de espécies endêmicas.'] },
+    { num:46, year:'2026', answer:'B', criterion:'C5', passageId:'2026_45_46',
+      stem:`<p>A preservação dos manguezais é importante porque</p>`,
+      options:['impede qualquer atividade econômica nas regiões costeiras.','protege a costa contra a erosão e sustenta a pesca artesanal.','é obrigatória apenas em países desenvolvidos.','substitui a necessidade de áreas de proteção ambiental.','reduz a biodiversidade marinha de forma controlada.'] },
+    { num:47, year:'2026', answer:'A', criterion:'C2', passageId:'2026_47_50',
+      stem:`<p>A matriz elétrica brasileira é majoritariamente renovável. Um dos desafios apontados no texto é</p>`,
+      options:['a vulnerabilidade do sistema hidrelétrico em períodos de seca prolongada.','a impossibilidade de gerar energia a partir do Sol no Brasil.','o excesso de chuvas em todas as regiões do país.','a baixa participação de fontes renováveis na matriz.','a proibição internacional de uso de hidrelétricas.'] },
+    { num:48, year:'2026', answer:'E', criterion:'C1', passageId:'2026_47_50',
+      stem:`<p>Segundo o texto, uma das alternativas para conciliar desenvolvimento e sustentabilidade é</p>`,
+      options:['aumentar a dependência exclusiva de hidrelétricas.','reduzir a eficiência energética dos equipamentos.','priorizar a importação de energia fóssil.','abandonar a preservação de áreas naturais.','diversificar a matriz energética e incentivar a eficiência energética.'] },
+    { num:49, year:'2026', answer:'D', criterion:'C3', passageId:'2026_47_50',
+      stem:`<p>A diversificação da matriz energética é importante porque</p>`,
+      options:['elimina totalmente a necessidade de preservação ambiental.','torna o país dependente de um único fornecedor.','impede o uso de energias renováveis.','aumenta a segurança energética e reduz a vulnerabilidade.','garante energia mais cara em todos os cenários.'] },
+    { num:50, year:'2026', answer:'C', criterion:'C5', passageId:'2026_47_50',
+      stem:`<p>Uma atitude cidadã coerente com a transição energética é</p>`,
+      options:['desperdiçar energia por não haver impacto ambiental.','ignorar a origem da energia consumida.','reduzir o consumo consciente e apoiar fontes limpas.','aumentar o consumo sem critério.','utilizar apenas combustíveis fósseis.'] }
+  ];
+
+  /* ============================================================
+     PROVA 2025 — 50 QUESTÕES
+  ============================================================ */
+  const EXAM_2025 = [
+    { num:1, year:'2025', answer:'D', criterion:'C1',
+      stem:`<p>Leia o trecho abaixo para responder à questão.</p><blockquote class="border-l-2 border-slate-300 pl-4 italic text-slate-700 font-serif">"A leitura é uma viagem sem mapa: cada página nos leva a um lugar que ainda não conhecemos, mas que, de alguma forma, já habitava em nós."</blockquote><p class="font-semibold text-slate-900 mt-3">A metáfora presente no trecho sugere que a leitura</p>`,
+      options:['exige planejamento rígido e roteiros pré-definidos.','é uma atividade exclusivamente racional, sem emoção.','substitui a experiência real de viajar.','permite descobertas internas e externas ao leitor.','deve ser evitada por quem busca aventura.'] },
+    { num:2, year:'2025', answer:'B', criterion:'C2',
+      stem:`<p>Um tanque de água tem a forma de um paralelepípedo retorretângulo com 2 m de comprimento, 1,5 m de largura e 1 m de altura. Qual é o volume máximo de água que esse tanque pode armazenar, em litros?</p>`,
+      options:['1 500 L','3 000 L','300 L','30 000 L','150 L'] },
+    { num:3, year:'2025', answer:'E', criterion:'C1',
+      stem:`<p>Leia o texto a seguir.</p><p>"A água é o único recurso natural que não tem substituto. Sem ela, a vida como a conhecemos é impossível. Por isso, preservar nascentes, rios e aquíferos é garantir a sobrevivência das próximas gerações."</p><p class="font-semibold text-slate-900 mt-3">A ideia central do texto é</p>`,
+      options:['a água pode ser substituída por outros recursos.','as próximas gerações não precisarão de água.','nascentes não influenciam a vida humana.','a água é um recurso infinito.','a preservação da água é essencial para a vida.'] },
+    { num:4, year:'2025', answer:'C', criterion:'C3',
+      stem:`<p>Duas pessoas discutem sobre o uso de agrotóxicos na agricultura. Uma diz: "Sem agrotóxicos, a produção diminui e faltará comida." A outra responde: "O uso intensivo de agrotóxicos contamina solos e águas e prejudica a saúde."</p><p class="font-semibold text-slate-900 mt-3">A situação apresenta um conflito entre</p>`,
+      options:['agricultura familiar e agroindústria.','cidades e zonas rurais.','produtividade agrícola e preservação ambiental.','exportação e importação de alimentos.','mão de obra e mecanização.'] },
+    { num:5, year:'2025', answer:'A', criterion:'C4',
+      stem:`<p>Uma campanha publicitária veicula a imagem de uma floresta preservada com a frase: "O futuro que você quer depende do que você planta hoje."</p><p class="font-semibold text-slate-900 mt-3">A função da linguagem predominante na frase é</p>`,
+      options:['conativa, buscando influenciar o comportamento do leitor.','metalinguística, explicando o próprio código.','fática, testando o canal de comunicação.','poética, valorizando a forma da mensagem.','referencial, informando objetivamente.'] },
+    { num:6, year:'2025', answer:'D', criterion:'C5',
+      stem:`<p>Em uma escola, o grêmio estudantil propõe a criação de uma horta comunitária no pátio. Antes de aprovar o projeto, a direção pede que os alunos apresentem um plano com responsabilidades e cronograma.</p><p class="font-semibold text-slate-900 mt-3">A atitude mais adequada ao exercício da cidadania é</p>`,
+      options:['ignorar o pedido da direção e implementar a horta sem autorização.','desistir da proposta por envolver planejamento.','deixar toda a responsabilidade para os professores.','elaborar o plano, dividir tarefas e envolver a comunidade escolar.','copiar o projeto de outra escola sem adaptações.'] },
+    { num:7, year:'2025', answer:'B', criterion:'C1', passageId:'2025_07_09',
+      stem:`<p>O humor da tirinha, no 4º quadrinho, é construído pela</p>`,
+      options:['descrição detalhada do ciclo reprodutivo das plantas carnívoras.','associação entre a expressão popular "em boca fechada não entra mosca" e a estratégia da planta para capturar insetos.','crítica ao excesso de conversa entre as flores do jardim.','defesa de que plantas carnívoras devem ser cultivadas em casa.','demonstração de que a planta não consegue se alimentar.'] },
+    { num:8, year:'2025', answer:'E', criterion:'C2', passageId:'2025_07_09',
+      stem:`<p>Sobre a alimentação das plantas carnívoras, é correto afirmar que elas</p>`,
+      options:['realizam apenas fotossíntese e não capturam animais.','alimentam-se exclusivamente de pequenos mamíferos.','não realizam fotossíntese.','são incapazes de digerir insetos.','complementam a nutrição capturando pequenos animais, como insetos.'] },
+    { num:9, year:'2025', answer:'C', criterion:'C3', passageId:'2025_07_09',
+      stem:`<p>Ao afirmar "Ela é desse jeito pra não morrer de fome", a personagem faz uma referência à</p>`,
+      options:['fotossíntese, processo que dispensa a captura de presas.','necessidade de as plantas carnívoras serem regadas todos os dias.','dependência de nutrientes obtidos pela captura de insetos.','inexistência de predadores naturais para as plantas.','importância do vento para a sobrevivência das plantas.'] },
+    { num:10, year:'2025', answer:'A', criterion:'C1', passageId:'2025_10_11',
+      stem:`<p>O movimento a que o texto se refere é a</p>`,
+      options:['Revolução dos Cravos, em Portugal, que pôs fim à ditadura salazarista.','Revolução Francesa, que derrubou a monarquia absolutista.','Revolução Industrial, iniciada na Inglaterra.','Independência dos Estados Unidos.','Revolução Russa, que implantou o socialismo.'] },
+    { num:11, year:'2025', answer:'D', criterion:'C2', passageId:'2025_10_11',
+      stem:`<p>Um dos motivos da insatisfação que levou ao movimento foi</p>`,
+      options:['a descoberta de petróleo em Portugal.','o fim do império colonial português.','a união de Portugal com a Espanha.','a desastrosa campanha militar nas colônias africanas.','a independência do Brasil.'] },
+    { num:12, year:'2025', answer:'B', criterion:'C1', passageId:'2025_12_15',
+      stem:`<p>O cravo-da-índia foi importante historicamente por</p>`,
+      options:['ser a única especiaria existente no mundo.','motivar viagens de navegadores europeus e ser comercializado a preço de ouro.','ser utilizado apenas na culinária.','não possuir propriedades medicinais.','substituir todos os outros temperos.'] },
+    { num:13, year:'2025', answer:'C', criterion:'C2', passageId:'2025_12_15',
+      stem:`<p>O eugenol, presente no óleo essencial do cravo, é responsável por propriedades</p>`,
+      options:['apenas corantes.','exclusivamente aromatizantes.','analgésicas e antissépticas.','radioativas.','estruturais.'] },
+    { num:14, year:'2025', answer:'A', criterion:'C4', passageId:'2025_12_15',
+      stem:`<p>A estrutura química do eugenol apresenta</p>`,
+      options:['um anel benzênico com grupos hidroxila, metóxi e alila.','um anel apenas alifático.','nenhum grupo oxigenado.','somente carbono e hidrogênio.','um grupo aldeído em sua estrutura.'] },
+    { num:15, year:'2025', answer:'E', criterion:'C2', passageId:'2025_12_15', visualId:'2025_15',
+      stem:`<p>No aparato experimental de extração do óleo essencial de cravo, o condensador tem a função de</p>`,
+      options:['aquecer a mistura.','filtrar as impurezas sólidas.','adicionar água à emulsão.','aumentar a pressão do sistema.','resfriar o vapor, promovendo sua condensação.'] },
+    { num:16, year:'2025', answer:'D', criterion:'C1', passageId:'2025_16_17',
+      stem:`<p>De acordo com o texto, o abacaxi virado para baixo no carrinho sinaliza</p>`,
+      options:['que a pessoa está fazendo compras para a semana.','que o supermercado está em promoção.','que a pessoa procura emprego.','disponibilidade para flertar.','que a pessoa está com pressa.'] },
+    { num:17, year:'2025', answer:'B', criterion:'C2', passageId:'2025_16_17',
+      stem:`<p>Se uma pessoa de 30 anos participa da "Hora do Flerte" em Madri, ela deve circular pela seção de</p>`,
+      options:['congelados.','peixaria.','padaria.','corredor de vinhos.','hortifrúti.'] },
+    { num:18, year:'2025', answer:'A', criterion:'C3',
+      stem:`<p>"Cada vez mais, as cidades precisam de árvores: elas reduzem a temperatura, melhoram a qualidade do ar e tornam os espaços mais agradáveis."</p><p class="font-semibold text-slate-900 mt-3">O trecho defende a ideia de que</p>`,
+      options:['o plantio de árvores urbanas traz benefícios ambientais e sociais.','as árvores devem ser substituídas por concreto.','a temperatura das cidades não depende da vegetação.','árvores pioram a qualidade do ar.','espaços verdes são dispensáveis nas cidades.'] },
+    { num:19, year:'2025', answer:'C', criterion:'C4',
+      stem:`<p>Uma imagem mostra um rio poluído com peixes mortos e, ao lado, crianças brincando em uma área limpa. A legenda diz: "O amanhã depende do que fizermos hoje."</p><p class="font-semibold text-slate-900 mt-3">A imagem e a legenda, em conjunto,</p>`,
+      options:['negam a importância da preservação ambiental.','afirmam que a poluição não afeta o futuro.','alertam para a responsabilidade presente em relação ao futuro.','defendem que o problema é apenas econômico.','mostram que a natureza se recupera sozinha.'] },
+    { num:20, year:'2025', answer:'D', criterion:'C2', visualId:'2025_20',
+      stem:`<p>Na equação da fotossíntese, os produtos formados são</p>`,
+      options:['apenas gás carbônico e água.','apenas glicose.','apenas oxigênio.','glicose e oxigênio.','nitrogênio e metano.'] },
+    { num:21, year:'2025', answer:'B', criterion:'C1',
+      stem:`<p>Leia o trecho a seguir.</p><blockquote class="border-l-2 border-slate-300 pl-4 italic text-slate-700 font-serif">"A tecnologia aproxima quem está longe, mas pode afastar quem está perto."</blockquote><p class="font-semibold text-slate-900 mt-3">A frase evidencia uma</p>`,
+      options:['defesa incondicional da tecnologia.','crítica aos efeitos contraditórios da tecnologia nas relações.','negação de qualquer benefício tecnológico.','apologia ao isolamento social.','comparação entre países ricos e pobres.'] },
+    { num:22, year:'2025', answer:'A', criterion:'C3',
+      stem:`<p>Um texto argumenta que o transporte público de qualidade reduz congestionamentos e poluição. Para isso, apresenta dados e exemplos de cidades que investiram em metrôs e ônibus elétricos.</p><p class="font-semibold text-slate-900 mt-3">A estratégia argumentativa utilizada é a</p>`,
+      options:['apresentação de dados e exemplos concretos.','apelo exclusivo à emoção.','ataque pessoal a quem discorda.','repetição de senso comum sem evidências.','ironia sem fundamentação.'] },
+    { num:23, year:'2025', answer:'C', criterion:'C1', passageId:'2025_23_24',
+      stem:`<p>O programa de corredores verdes em Medellín foi criado para</p>`,
+      options:['aumentar a temperatura da cidade.','reduzir a arborização urbana.','enfrentar a poluição do ar e o aumento do calor.','promover o uso de carros movidos a diesel.','eliminar praças e parques.'] },
+    { num:24, year:'2025', answer:'E', criterion:'C2', passageId:'2025_23_24',
+      stem:`<p>Os corredores verdes mostraram-se eficientes ao</p>`,
+      options:['aumentar a temperatura em 2 °C.','impedir a circulação de pessoas.','substituir a necessidade de áreas verdes.','reduzir a umidade do ar.','diminuir a temperatura da cidade em cerca de 2 °C.'] },
+    { num:25, year:'2025', answer:'B', criterion:'C2', passageId:'2025_25_26', visualId:'2025_25',
+      stem:`<p>O volume de um dormente prismático, em metros cúbicos, é</p>`,
+      options:['0,048 m³','0,0768 m³','0,16 m³','0,24 m³','0,384 m³'] },
+    { num:26, year:'2025', answer:'A', criterion:'C2', passageId:'2025_25_26',
+      stem:`<p>Para uma ferrovia de 5 km de extensão, o número de dormentes necessários é</p>`,
+      options:['8 000','1 600','3 200','5 000','16 000'] },
+    { num:27, year:'2025', answer:'E', criterion:'C4',
+      stem:`<p>Leia o trecho: "O vento sussurrava entre as folhas, contando histórias de outros tempos."</p><p class="font-semibold text-slate-900 mt-3">A figura de linguagem predominante é a</p>`,
+      options:['hipérbole','metonímia','antítese','eufemismo','personificação'] },
+    { num:28, year:'2025', answer:'C', criterion:'C1', passageId:'2025_28_29',
+      stem:`<p>Segundo o texto, o aumento dos focos de incêndio em 2024 foi de aproximadamente</p>`,
+      options:['10%','50%','100%','200%','500%'] },
+    { num:29, year:'2025', answer:'B', criterion:'C5', passageId:'2025_28_29',
+      stem:`<p>Uma medida adequada para se proteger durante períodos de ar seco e poluído é</p>`,
+      options:['aumentar a prática de exercícios ao ar livre em horários de pico de poluição.','manter ambientes hidratados, beber água e evitar atividades físicas ao ar livre nos horários críticos.','queimar lixo para espantar insetos.','fechar todas as janelas e nunca arejar a casa.','ignorar os alertas dos órgãos de saúde.'] },
+    { num:30, year:'2025', answer:'D', criterion:'C2',
+      stem:`<p>Um dos gases mais associados ao efeito estufa e às mudanças climáticas é o</p>`,
+      options:['oxigênio (O<sub>2</sub>)','nitrogênio (N<sub>2</sub>)','hélio (He)','dióxido de carbono (CO<sub>2</sub>)','argônio (Ar)'] },
+    { num:31, year:'2025', answer:'A', criterion:'C3',
+      stem:`<p>"A floresta não é apenas um conjunto de árvores: é um sistema vivo que regula o clima, protege o solo e abriga a biodiversidade."</p><p class="font-semibold text-slate-900 mt-3">O trecho defende a ideia de que a floresta</p>`,
+      options:['desempenha funções ecológicas essenciais que vão além das árvores.','pode ser substituída por plantações de monocultura.','não influencia o clima.','é dispensável para a biodiversidade.','só tem valor econômico.'] },
+    { num:32, year:'2025', answer:'B', criterion:'C2',
+      stem:`<p>Um carro percorre 240 km em 3 horas. Sua velocidade média é de</p>`,
+      options:['60 km/h','80 km/h','100 km/h','120 km/h','240 km/h'] },
+    { num:33, year:'2025', answer:'C', criterion:'C4',
+      stem:`<p>Em um gráfico de barras, a altura de cada barra representa</p>`,
+      options:['a cor da categoria.','o título do gráfico.','a frequência ou valor da categoria.','a fonte dos dados.','a legenda lateral.'] },
+    { num:34, year:'2025', answer:'E', criterion:'C5',
+      stem:`<p>Uma pessoa encontra uma carteira na rua com documentos e dinheiro. A atitude mais ética é</p>`,
+      options:['ficar com o dinheiro e devolver apenas os documentos.','ignorar e deixar no chão.','entregar a um conhecido.','usar os documentos para benefício próprio.','procurar o dono ou entregar à autoridade competente.'] },
+    { num:35, year:'2025', answer:'D', criterion:'C1', passageId:'2025_35_36',
+      stem:`<p>Segundo o texto, o Brasil é o maior produtor mundial de soja porque</p>`,
+      options:['possui o maior rebanho bovino do mundo.','importa toda a soja consumida.','utiliza apenas mão de obra manual.','produz mais de 150 milhões de toneladas e responde por cerca de 42% da produção global.','não utiliza máquinas agrícolas.'] },
+    { num:36, year:'2025', answer:'B', criterion:'C2', passageId:'2025_35_36',
+      stem:`<p>Os tratores movidos a diesel são importantes na produção de soja porque</p>`,
+      options:['substituem a fotossíntese das plantas.','permitem cobrir grandes áreas de plantio com maior eficiência.','reduzem a produtividade agrícola.','impedem a mecanização.','são movidos a energia solar.'] },
+    { num:37, year:'2025', answer:'A', criterion:'C3',
+      stem:`<p>"A reciclagem reduz a quantidade de resíduos enviados a aterros e poupa recursos naturais, mas depende da participação ativa da população."</p><p class="font-semibold text-slate-900 mt-3">O texto apresenta</p>`,
+      options:['benefícios da reciclagem e a condição para que funcione.','apenas críticas à reciclagem.','defesa do aumento de aterros sanitários.','negação da importância da participação popular.','incentivo ao desperdício.'] },
+    { num:38, year:'2025', answer:'E', criterion:'C2',
+      stem:`<p>A unidade de medida de energia no Sistema Internacional é o</p>`,
+      options:['newton (N)','pascal (Pa)','watt (W)','ampère (A)','joule (J)'] },
+    { num:39, year:'2025', answer:'D', criterion:'C1', passageId:'2025_39_42',
+      stem:`<p>A moringa é destacada no texto por suas propriedades</p>`,
+      options:['apenas ornamentais.','exclusivamente tóxicas.','somente culinárias.','antivirais, anti-inflamatórias, antidepressivas e antifúngicas.','radioativas.'] },
+    { num:40, year:'2025', answer:'B', criterion:'C2', passageId:'2025_39_42',
+      stem:`<p>Segundo o texto, as sementes de moringa podem atuar como</p>`,
+      options:['corantes artificiais.','agente purificador natural da água.','combustível fóssil.','veneno para insetos.','fertilizante sintético.'] },
+    { num:41, year:'2025', answer:'A', criterion:'C3', passageId:'2025_39_42',
+      stem:`<p>O consumo de folhas de moringa pode contribuir para a saúde porque elas</p>`,
+      options:['são ricas em proteínas, vitaminas e minerais.','contêm apenas açúcares.','não possuem fibras.','são pobres em nutrientes.','substituem todos os medicamentos.'] },
+    { num:42, year:'2025', answer:'C', criterion:'C5', passageId:'2025_39_42',
+      stem:`<p>O uso da moringa como "superalimento do futuro" está associado à</p>`,
+      options:['impossibilidade de cultivo em regiões tropicais.','necessidade de importação de todos os nutrientes.','possibilidade de combater a desnutrição com baixo custo.','dependência de tecnologias caras.','proibição de cultivo em pequenas propriedades.'] },
+    { num:43, year:'2025', answer:'E', criterion:'C2',
+      stem:`<p>Um terreno retangular tem 30 m de comprimento e 20 m de largura. Sua área é de</p>`,
+      options:['50 m²','100 m²','200 m²','400 m²','600 m²'] },
+    { num:44, year:'2025', answer:'B', criterion:'C4',
+      stem:`<p>Em uma notícia, o trecho que apresenta a opinião do autor, e não apenas o CHPo, é</p>`,
+      options:['"O evento ocorreu no dia 10 de março."','"Infelizmente, as autoridades não tomaram as providências necessárias."','"Compareceram 200 pessoas."','"A reunião durou duas horas."','"O local foi interditado."'] },
+    { num:45, year:'2025', answer:'D', criterion:'C1',
+      stem:`<p>"O Brasil é um país de dimensões continentais e de grande diversidade cultural e natural."</p><p class="font-semibold text-slate-900 mt-3">A afirmação destaca</p>`,
+      options:['a pequena extensão territorial do país.','a ausência de diversidade cultural.','a homogeneidade natural do território.','a extensão territorial e a diversidade do Brasil.','a falta de recursos naturais.'] },
+    { num:46, year:'2025', answer:'A', criterion:'C1', passageId:'2025_46_49',
+      stem:`<p>De acordo com o texto, o cupuaçu</p>`,
+      options:['foi domesticado por povos indígenas a partir do cupuí.','surgiu espontaneamente na floresta sem intervenção humana.','foi trazido pelos colonizadores europeus.','é uma espécie animal.','não possui relação com o cupuí.'] },
+    { num:47, year:'2025', answer:'C', criterion:'C2', passageId:'2025_46_49',
+      stem:`<p>O pronome <strong>"ela" (I)</strong>, no primeiro parágrafo, retoma</p>`,
+      options:['"região do médio-alto Rio Negro".','"floresta".','"fruta cupuaçu".','"evolução natural".','"mão humana".'] },
+    { num:48, year:'2025', answer:'B', criterion:'C3', passageId:'2025_46_49',
+      stem:`<p>A expressão <strong>"seleção artificial" (VI)</strong> refere-se ao processo em que</p>`,
+      options:['a natureza escolhe as espécies mais aptas sem intervenção humana.','os seres humanos selecionam e cruzam espécies para obter características desejadas.','as plantas se modificam por radiação cósmica.','os animais escolhem seus predadores.','as espécies se extinguem naturalmente.'] },
+    { num:49, year:'2025', answer:'E', criterion:'C4', passageId:'2025_46_49',
+      stem:`<p>O pronome <strong>"eles" (IX)</strong>, no último parágrafo, retoma</p>`,
+      options:['"frutos".','"pesquisadores".','"mateiros".','"colonizadores".','"povos indígenas".'] },
+    { num:50, year:'2025', answer:'D', criterion:'C5',
+      stem:`<p>Uma atitude sustentável no dia a dia é</p>`,
+      options:['descartar pilhas e baterias no lixo comum.','desperdiçar água potável.','queimar resíduos plásticos.','separar resíduos recicláveis e reduzir o consumo.','aumentar o uso de sacolas plásticas descartáveis.'] }
+  ];
+
+  /* ============================================================
+     ESTADO GLOBAL E CONTROLE
+  ============================================================ */
+  const state = {
+    view:'home',
+    examType:null,
+    questions:[],
+    answers:{},
+    flags:{},
+    current:0,
+    timerMode:'countdown',
+    timeLeft: 4*60*60,
+    timeElapsed: 0,
+    timerInterval:null,
+    finished:false,
+    startTimestamp:0,
+    filter:'all'
+  };
+
+  const LS_KEY = 'etec_simulado_state_v2';
+  const letters = ['A','B','C','D','E'];
+
+  function getQuestionsByExam(type) {
+    if (type === '2026') return EXAM_2026.map(q => ({...q}));
+    if (type === '2025') return EXAM_2025.map(q => ({...q}));
+    if (type === 'mixed') {
+      const pool = [...EXAM_2026, ...EXAM_2025].map(q => ({...q}));
+      const selected = [];
+      const used = new Set();
+      while (selected.length < 25) {
+        const idx = Math.floor(Math.random() * pool.length);
+        if (used.has(idx)) continue;
+        used.add(idx);
+        selected.push(pool[idx]);
       }
-      const step = steps[stepIndex];
-      textEl.textContent = step.text;
-      animateTo(step.pct);
-      stepIndex++;
-      setTimeout(runStep, 520);
+      return selected.map((q, i) => ({...q, num: i+1}));
     }
+    return [];
+  }
 
-    window.addEventListener('load', () => {
-      setTimeout(runStep, 200);
+  function getExamLabel(type) {
+    return type === '2026' ? 'Vestibulinho 1º SEM/2026' :
+           type === '2025' ? 'Vestibulinho 1º SEM/2025' : 'Simulado Misto Express';
+  }
+
+  /* ============================================================
+     PERSISTÊNCIA
+  ============================================================ */
+  function saveState() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        examType: state.examType,
+        answers: state.answers,
+        flags: state.flags,
+        current: state.current,
+        timerMode: state.timerMode,
+        timeLeft: state.timeLeft,
+        timeElapsed: state.timeElapsed
+      }));
+    } catch(e){}
+  }
+
+  function loadSavedState() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data.examType) return null;
+      return data;
+    } catch(e){ return null; }
+  }
+
+  function hasSavedProgress() {
+    const saved = loadSavedState();
+    return saved && saved.examType && Object.keys(saved.answers || {}).length > 0;
+  }
+
+  /* ============================================================
+     INICIALIZAÇÃO DA HOME
+  ============================================================ */
+  function refreshResumeBanner() {
+    const saved = loadSavedState();
+    const banner = document.getElementById('resume-banner');
+    if (!saved || !saved.examType) { banner.classList.add('hidden'); return; }
+    const total = (saved.examType === 'mixed') ? 25 : 50;
+    const answered = Object.keys(saved.answers || {}).length;
+    if (answered === 0) { banner.classList.add('hidden'); return; }
+    banner.classList.remove('hidden');
+    document.getElementById('resume-title').textContent = getExamLabel(saved.examType) + ' em andamento';
+    document.getElementById('resume-subtitle').textContent = `Você respondeu ${answered} de ${total} questões.`;
+  }
+
+  function discardSavedExam() {
+    localStorage.removeItem(LS_KEY);
+    refreshResumeBanner();
+  }
+
+  function resumeSavedExam() {
+    const saved = loadSavedState();
+    if (!saved || !saved.examType) return;
+    state.examType = saved.examType;
+    state.answers = saved.answers || {};
+    state.flags = saved.flags || {};
+    state.current = saved.current || 0;
+    state.timerMode = saved.timerMode || 'countdown';
+    state.timeLeft = saved.timeLeft ?? 4*60*60;
+    state.timeElapsed = saved.timeElapsed || 0;
+    state.questions = getQuestionsByExam(saved.examType);
+    enterExamView();
+  }
+
+  /* ============================================================
+     CONTROLE DE VIEWS
+  ============================================================ */
+  function showView(id) {
+    ['view-home','view-exam','view-results'].forEach(v => {
+      document.getElementById(v).classList.add('hidden');
+      document.getElementById(v).classList.remove('flex');
     });
+    const el = document.getElementById(id);
+    el.classList.remove('hidden');
+    el.classList.add('flex');
+    state.view = id;
+  }
+
+  function goHome() {
+    stopTimer();
+    showView('view-home');
+    refreshResumeBanner();
+  }
+
+  function setTimerMode(mode) {
+    state.timerMode = mode;
+    document.getElementById('timer-mode-countdown').classList.toggle('bg-slate-900', mode==='countdown');
+    document.getElementById('timer-mode-countdown').classList.toggle('text-white', mode==='countdown');
+    document.getElementById('timer-mode-free').classList.toggle('bg-slate-900', mode==='free');
+    document.getElementById('timer-mode-free').classList.toggle('text-white', mode==='free');
+  }
+
+  /* ============================================================
+     INICIAR PROVA
+  ============================================================ */
+  function startExam(type) {
+    state.examType = type;
+    state.questions = getQuestionsByExam(type);
+    state.answers = {};
+    state.flags = {};
+    state.current = 0;
+    state.finished = false;
+    state.timeLeft = (type === 'mixed') ? 2*60*60 : 4*60*60;
+    state.timeElapsed = 0;
+    state.startTimestamp = Date.now();
+    localStorage.removeItem(LS_KEY);
+    enterExamView();
+  }
+
+  function enterExamView() {
+    showView('view-exam');
+    document.getElementById('exam-header-title').textContent = getExamLabel(state.examType);
+    updateTimerDisplay();
+    startTimer();
+    renderQuestion();
+    updateDrawer();
+    saveState();
+  }
+
+  function confirmExitExam() {
+    openModal({
+      title:'Sair da prova?',
+      message:'Seu progresso será salvo. Você poderá continuar depois.',
+      confirmText:'Sair e salvar',
+      onConfirm: () => { saveState(); stopTimer(); goHome(); }
+    });
+  }
+
+  /* ============================================================
+     CRONÔMETRO
+  ============================================================ */
+  function startTimer() {
+    stopTimer();
+    state.timerInterval = setInterval(() => {
+      if (state.timerMode === 'countdown') {
+        state.timeLeft = Math.max(0, state.timeLeft - 1);
+        if (state.timeLeft === 0) {
+          stopTimer();
+          finishExam(true);
+        }
+      } else {
+        state.timeElapsed += 1;
+      }
+      updateTimerDisplay();
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+  }
+
+  function formatTime(sec) {
+    const h = Math.floor(sec/3600).toString().padStart(2,'0');
+    const m = Math.floor((sec%3600)/60).toString().padStart(2,'0');
+    const s = (sec%60).toString().padStart(2,'0');
+    return `${h}:${m}:${s}`;
+  }
+
+  function updateTimerDisplay() {
+    const el = document.getElementById('timer-display');
+    if (!el) return;
+    if (state.timerMode === 'countdown') {
+      el.textContent = formatTime(state.timeLeft);
+      el.parentElement.classList.toggle('text-red-700', state.timeLeft < 600);
+    } else {
+      el.textContent = formatTime(state.timeElapsed);
+    }
+  }
+
+  /* ============================================================
+     RENDERIZAÇÃO DAS QUESTÕES
+  ============================================================ */
+  function renderQuestion() {
+    const q = state.questions[state.current];
+    if (!q) return;
+
+    document.getElementById('q-number-badge').textContent = `Questão ${String(q.num).padStart(2,'0')}`;
+    document.getElementById('q-source-tag').textContent = q.year === '2026' ? '1º SEM/2026' : '1º SEM/2025';
+
+    const passageContainer = document.getElementById('q-passage-container');
+    if (q.passageId && PASSAGES[q.passageId]) {
+      passageContainer.classList.remove('hidden');
+      document.getElementById('q-passage-label').textContent = PASSAGES[q.passageId].label;
+      document.getElementById('q-passage-body').innerHTML = PASSAGES[q.passageId].html;
+      document.getElementById('q-passage-body').classList.remove('hidden');
+      document.getElementById('q-passage-toggle-text').innerHTML = 'Ocultar <svg id="q-passage-chevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>';
+    } else {
+      passageContainer.classList.add('hidden');
+    }
+
+    document.getElementById('q-stem').innerHTML = q.stem || '';
+    const visual = document.getElementById('q-visual');
+    if (q.visualId && VISUALS[q.visualId]) { visual.innerHTML = VISUALS[q.visualId]; }
+    else { visual.innerHTML = ''; }
+
+    const optionsContainer = document.getElementById('q-options');
+    optionsContainer.innerHTML = '';
+    const selected = state.answers[q.num];
+    q.options.forEach((opt, i) => {
+      const letter = letters[i];
+      const div = document.createElement('button');
+      div.type = 'button';
+      div.className = 'option-card w-full text-left flex items-start gap-3 p-3.5 sm:p-4 rounded-2xl border border-slate-200 bg-white' + (selected === letter ? ' selected' : '');
+      div.innerHTML = `<span class="option-badge shrink-0 w-7 h-7 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-bold flex items-center justify-center">${letter}</span>
+                       <span class="text-sm sm:text-[15px] text-slate-800 leading-relaxed">${opt}</span>`;
+      div.onclick = () => selectAnswer(q.num, letter);
+      optionsContainer.appendChild(div);
+    });
+
+    document.getElementById('btn-prev').disabled = state.current === 0;
+    document.getElementById('btn-next').disabled = state.current === state.questions.length - 1;
+    document.getElementById('btn-next-label').textContent = (state.current === state.questions.length - 1) ? 'Finalizar' : 'Próxima';
+
+    updateFlagButton();
+    updateProgress();
+    updateAnsweredCounter();
+    updateDrawer();
+    document.querySelector('main').scrollTop = 0;
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function selectAnswer(num, letter) {
+    state.answers[num] = letter;
+    saveState();
+    renderQuestion();
+  }
+
+  function navigateQuestion(dir) {
+    const next = state.current + dir;
+    if (next < 0 || next >= state.questions.length) return;
+    const stage = document.getElementById('question-stage');
+    stage.classList.remove('animate-q-next','animate-q-prev');
+    void stage.offsetWidth;
+    stage.classList.add(dir > 0 ? 'animate-q-next' : 'animate-q-prev');
+    state.current = next;
+    saveState();
+    renderQuestion();
+  }
+
+  function toggleFlagQuestion() {
+    const q = state.questions[state.current];
+    state.flags[q.num] = !state.flags[q.num];
+    saveState();
+    updateFlagButton();
+    updateDrawer();
+  }
+
+  function updateFlagButton() {
+    const q = state.questions[state.current];
+    const flagged = !!state.flags[q.num];
+    const btn = document.getElementById('btn-flag-review');
+    const label = document.getElementById('flag-label');
+    label.textContent = flagged ? 'Marcada para revisão' : 'Revisar depois';
+    btn.classList.toggle('text-amber-700', flagged);
+    btn.classList.toggle('border-amber-300', flagged);
+    btn.classList.toggle('bg-amber-50/50', flagged);
+    document.getElementById('flag-icon').setAttribute('fill', flagged ? 'currentColor' : 'none');
+  }
+
+  function togglePassageCollapse() {
+    const body = document.getElementById('q-passage-body');
+    const toggle = document.getElementById('q-passage-toggle-text');
+    if (body.classList.contains('hidden')) {
+      body.classList.remove('hidden');
+      toggle.innerHTML = 'Ocultar <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>';
+    } else {
+      body.classList.add('hidden');
+      toggle.innerHTML = 'Mostrar <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>';
+    }
+  }
+
+  function updateProgress() {
+    const total = state.questions.length;
+    const pct = Math.max(2, Math.round((state.current / (total-1)) * 100));
+    document.getElementById('exam-progress-bar').style.width = pct + '%';
+  }
+
+  function updateAnsweredCounter() {
+    const total = state.questions.length;
+    const answered = Object.keys(state.answers).length;
+    document.getElementById('answered-counter').textContent = `${answered}/${total}`;
+  }
+
+  /* ============================================================
+     DRAWER / CARTÃO-RESPOSTA
+  ============================================================ */
+  function toggleDrawer(open) {
+    const overlay = document.getElementById('drawer-overlay');
+    const backdrop = document.getElementById('drawer-backdrop');
+    const panel = document.getElementById('drawer-panel');
+    if (open) {
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.style.opacity = '1';
+        panel.classList.remove('translate-x-full');
+      });
+      updateDrawer();
+    } else {
+      backdrop.style.opacity = '0';
+      panel.classList.add('translate-x-full');
+      setTimeout(() => overlay.classList.add('hidden'), 380);
+    }
+  }
+
+  function updateDrawer() {
+    const grid = document.getElementById('drawer-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    state.questions.forEach((q, i) => {
+      const answered = !!state.answers[q.num];
+      const flagged = !!state.flags[q.num];
+      const btn = document.createElement('button');
+      btn.className = 'h-9 rounded-lg text-xs font-bold flex items-center justify-center border transition ' +
+        (answered ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-400') +
+        (flagged ? ' ring-2 ring-amber-400' : '') +
+        (i === state.current ? ' outline outline-2 outline-offset-2 outline-red-600' : '');
+      btn.textContent = q.num;
+      btn.onclick = () => { state.current = i; saveState(); renderQuestion(); toggleDrawer(false); };
+      grid.appendChild(btn);
+    });
+  }
+
+  /* ============================================================
+     MODAL
+  ============================================================ */
+  let modalCallback = null;
+  function openModal({title, message, confirmText, onConfirm}) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-message').textContent = message;
+    document.getElementById('modal-confirm-btn').textContent = confirmText || 'Confirmar';
+    modalCallback = onConfirm;
+    const overlay = document.getElementById('modal-overlay');
+    overlay.classList.remove('hidden');
+    overlay.classList.add('flex');
+  }
+  function closeModal() {
+    const overlay = document.getElementById('modal-overlay');
+    overlay.classList.add('hidden');
+    overlay.classList.remove('flex');
+    modalCallback = null;
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      const cb = modalCallback;
+      closeModal();
+      if (cb) cb();
+    });
+  });
+
+  function openFinishModal() {
+    const total = state.questions.length;
+    const answered = Object.keys(state.answers).length;
+    const blanks = total - answered;
+    const msg = blanks > 0
+      ? `Você deixou ${blanks} questão(ões) em branco. Deseja finalizar e ver o resultado?`
+      : 'Você respondeu todas as questões. Deseja encerrar a prova e ver sua nota?';
+    openModal({
+      title:'Finalizar simulado?',
+      message: msg,
+      confirmText:'Sim, finalizar',
+      onConfirm: () => finishExam(false)
+    });
+  }
+
+  /* ============================================================
+     FINALIZAÇÃO E CORREÇÃO
+  ============================================================ */
+  function finishExam(auto) {
+    stopTimer();
+    state.finished = true;
+    localStorage.removeItem(LS_KEY);
+    showResults();
+  }
+
+  function showResults() {
+    showView('view-results');
+    const total = state.questions.length;
+    let correct = 0, wrong = 0, blank = 0;
+    const byCriterion = {};
+    state.questions.forEach(q => {
+      if (!byCriterion[q.criterion]) byCriterion[q.criterion] = {correct:0,total:0};
+      byCriterion[q.criterion].total++;
+      const ans = state.answers[q.num];
+      if (!ans) blank++;
+      else if (ans === q.answer) { correct++; byCriterion[q.criterion].correct++; }
+      else wrong++;
+    });
+    const pct = total ? Math.round(correct/total*100) : 0;
+
+    document.getElementById('res-percentage').textContent = pct + '%';
+    const ring = document.getElementById('score-ring');
+    const circumference = 326.72;
+    ring.style.strokeDashoffset = circumference * (1 - pct/100);
+
+    document.getElementById('res-exam-badge').textContent = getExamLabel(state.examType);
+    document.getElementById('res-correct-count').textContent = `${correct}/${total}`;
+    document.getElementById('res-wrong-count').textContent = wrong;
+    document.getElementById('res-blank-count').textContent = blank;
+    const spent = state.timerMode === 'countdown' ? (4*3600 - state.timeLeft) : state.timeElapsed;
+    document.getElementById('res-time-spent').textContent = formatTime(spent).slice(0,5);
+
+    const breakdown = document.getElementById('criteria-breakdown');
+    breakdown.innerHTML = '';
+    Object.keys(CRITERIA_INFO).forEach(code => {
+      const info = CRITERIA_INFO[code];
+      const data = byCriterion[code] || {correct:0,total:0};
+      const p = data.total ? Math.round(data.correct/data.total*100) : 0;
+      const card = document.createElement('div');
+      card.className = 'p-4 rounded-2xl bg-slate-50 border border-slate-200/70';
+      card.innerHTML = `<div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold text-slate-500">${info.code}</span>
+          <span class="text-xs font-bold text-slate-800">${data.correct}/${data.total}</span>
+        </div>
+        <p class="text-xs font-semibold text-slate-800 leading-snug">${info.title}</p>
+        <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${info.desc}</p>
+        <div class="mt-2 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+          <div class="h-full bg-red-700 rounded-full" style="width:${p}%"></div>
+        </div>`;
+      breakdown.appendChild(card);
+    });
+
+    document.getElementById('filter-all').textContent = `Todas (${total})`;
+    document.getElementById('filter-wrong').textContent = `Erradas (${wrong})`;
+    document.getElementById('filter-correct').textContent = `Certas (${correct})`;
+    document.getElementById('filter-blank').textContent = `Em branco (${blank})`;
+
+    renderReview();
+  }
+
+  function setReviewFilter(filter) {
+    state.filter = filter;
+    ['all','wrong','correct','blank'].forEach(f => {
+      const btn = document.getElementById('filter-'+f);
+      btn.classList.toggle('bg-white', f===filter);
+      btn.classList.toggle('shadow-sm', f===filter);
+      btn.classList.toggle('text-slate-900', f===filter);
+      btn.classList.toggle('font-semibold', f===filter);
+      btn.classList.toggle('text-slate-600', f!==filter);
+      btn.classList.toggle('font-medium', f!==filter);
+    });
+    renderReview();
+  }
+
+  function renderReview() {
+    const list = document.getElementById('review-list');
+    list.innerHTML = '';
+    let shown = 0;
+    state.questions.forEach(q => {
+      const ans = state.answers[q.num];
+      let status;
+      if (!ans) status = 'blank';
+      else if (ans === q.answer) status = 'correct';
+      else status = 'wrong';
+      if (state.filter !== 'all' && state.filter !== status) return;
+      shown++;
+      const card = document.createElement('div');
+      card.className = 'rounded-2xl border border-slate-200 bg-white p-5';
+      let statusBadge = '';
+      if (status === 'correct') statusBadge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Acertou</span>';
+      else if (status === 'wrong') statusBadge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">Errou</span>';
+      else statusBadge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">Em branco</span>';
+
+      let optionsHtml = '';
+      q.options.forEach((opt, i) => {
+        const letter = letters[i];
+        let cls = 'border border-slate-200 bg-white text-slate-700';
+        if (letter === q.answer) cls = 'border-emerald-300 bg-emerald-50 text-emerald-900';
+        else if (letter === ans) cls = 'border-rose-300 bg-rose-50 text-rose-900';
+        optionsHtml += `<div class="flex items-start gap-2.5 p-2.5 rounded-xl ${cls}">
+            <span class="shrink-0 w-6 h-6 rounded-md border border-slate-200 bg-white text-[11px] font-bold flex items-center justify-center">${letter}</span>
+            <span class="text-xs leading-relaxed">${opt}</span>
+          </div>`;
+      });
+
+      card.innerHTML = `<div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-sm text-slate-900">Questão ${String(q.num).padStart(2,'0')}</span>
+            <span class="text-[11px] text-slate-400">${q.year}</span>
+            ${statusBadge}
+          </div>
+          <span class="text-[11px] font-semibold text-slate-500">Gabarito: ${q.answer}</span>
+        </div>
+        <div class="space-y-1.5">${optionsHtml}</div>`;
+      list.appendChild(card);
+    });
+    if (shown === 0) {
+      list.innerHTML = '<div class="text-center py-10 text-sm text-slate-400">Nenhuma questão neste filtro.</div>';
+    }
+  }
+
+  function retakeCurrentExam() {
+    const type = state.examType;
+    if (type) startExam(type);
+  }
+
+  /* ============================================================
+     ATALHOS DE TECLADO
+  ============================================================ */
+  document.addEventListener('keydown', (e) => {
+    if (state.view !== 'view-exam') return;
+    if (document.getElementById('modal-overlay').classList.contains('flex')) return;
+    const key = e.key.toUpperCase();
+    const idx = letters.indexOf(key);
+    if (idx >= 0 && state.questions[state.current]) {
+      selectAnswer(state.questions[state.current].num, key);
+      e.preventDefault();
+      return;
+    }
+    if (e.key === 'ArrowRight') { navigateQuestion(1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { navigateQuestion(-1); e.preventDefault(); }
+  });
+
+  /* ============================================================
+     INICIALIZAÇÃO
+  ============================================================ */
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimerMode('countdown');
+    refreshResumeBanner();
+    showView('view-home');
+  });
   </script>
 </body>
 </html>
