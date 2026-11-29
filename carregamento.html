@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carregando — Vestibulinho ETEC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); }
+    body { -webkit-font-smoothing: antialiased; overflow: hidden; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes fadeOutScreen { to { opacity: 0; } }
+    .fade-in { animation: fadeIn 0.6s var(--ease-out-expo) forwards; opacity: 0; }
+    .scale-in { animation: scaleIn 0.6s var(--ease-out-expo) forwards; opacity: 0; }
+    .dot { animation: pulseDot 1.2s ease-in-out infinite; }
+    .dot:nth-child(2) { animation-delay: 0.15s; }
+    .dot:nth-child(3) { animation-delay: 0.3s; }
+    .progress-fill { transition: width 0.5s var(--ease-out-expo); }
+    .fade-out { animation: fadeOutScreen 0.5s ease-in forwards; }
+  </style>
+</head>
+<body class="bg-white text-slate-900 min-h-screen flex items-center justify-center selection:bg-red-100 selection:text-red-900">
+
+  <div id="loader" class="w-full max-w-sm mx-auto px-6 text-center">
+
+    <!-- Logo -->
+    <div class="flex flex-col items-center mb-8 scale-in">
+      <div class="w-16 h-16 rounded-2xl bg-red-700 flex items-center justify-center text-white font-display font-extrabold text-lg tracking-tight shadow-lg shadow-red-700/20 mb-5">
+        ETEC
+      </div>
+      <h1 class="font-display text-xl font-bold text-slate-900 tracking-tight">Vestibulinho</h1>
+      <p class="text-xs text-slate-500 mt-1">Centro Gugu Silva • CHP</p>
+    </div>
+
+    <!-- Barra de progresso -->
+    <div class="fade-in" style="animation-delay:0.2s">
+      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+        <div id="progress-fill" class="h-full bg-red-700 rounded-full progress-fill" style="width: 0%"></div>
+      </div>
+      <div class="flex items-center justify-between mt-3">
+        <p id="status-text" class="text-xs text-slate-500 font-medium">Inicializando ambiente</p>
+        <p id="status-pct" class="text-xs font-display font-bold text-slate-800">0%</p>
+      </div>
+    </div>
+
+    <!-- Indicador sutil -->
+    <div class="mt-8 flex items-center justify-center gap-1.5 fade-in" style="animation-delay:0.4s">
+      <span class="dot w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+      <span class="dot w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+      <span class="dot w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+    </div>
+
+    <!-- Botão pular -->
+    <a href="index.html" class="inline-block mt-10 text-[11px] font-medium text-slate-400 hover:text-slate-700 transition fade-in" style="animation-delay:0.6s">
+      Pular carregamento →
+    </a>
+  </div>
+
+  <script>
+    // ⚠️ Ajuste o nome do arquivo principal abaixo, se necessário
+    const TARGET_URL = 'index.html';
+
+    const steps = [
+      { pct: 25,  text: 'Inicializando ambiente' },
+      { pct: 55,  text: 'Carregando cadernos oficiais' },
+      { pct: 80,  text: 'Verificando gabaritos FAT' },
+      { pct: 95,  text: 'Preparando questões' },
+      { pct: 100, text: 'Pronto!' }
+    ];
+
+    const fill   = document.getElementById('progress-fill');
+    const textEl = document.getElementById('status-text');
+    const pctEl  = document.getElementById('status-pct');
+    const loader = document.getElementById('loader');
+
+    let currentPct = 0;
+    let stepIndex  = 0;
+
+    function animateTo(target) {
+      const start = currentPct;
+      const duration = 420;
+      const startTime = performance.now();
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = Math.round(start + (target - start) * eased);
+        currentPct = val;
+        fill.style.width = val + '%';
+        pctEl.textContent = val + '%';
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function runStep() {
+      if (stepIndex >= steps.length) {
+        setTimeout(() => {
+          loader.classList.add('fade-out');
+          setTimeout(() => { window.location.href = TARGET_URL; }, 500);
+        }, 300);
+        return;
+      }
+      const step = steps[stepIndex];
+      textEl.textContent = step.text;
+      animateTo(step.pct);
+      stepIndex++;
+      setTimeout(runStep, 520);
+    }
+
+    window.addEventListener('load', () => {
+      setTimeout(runStep, 200);
+    });
+  </script>
+</body>
+</html>
