@@ -45,56 +45,222 @@
     .passage-text p + p{margin-top:.85rem}
     .chem-box{font-family:'Courier New',monospace;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:.75rem;padding:.85rem 1rem;overflow-x:auto}
 
-    /* =====================================================
-       MASCOTE ANIMADO (Baseado na imagem)
-    ===================================================== */
-    .mascot-svg {
-      width: 100%; height: 100%;
-      overflow: visible;
-      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15));
-    }
+    <style>
+  /* =====================================================
+     MASCOTE ANIMADO (Baseado na imagem)
+  ===================================================== */
+  .mascot-svg {
+    width: 100%; height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15));
+  }
 
-    /* Respiração e balanço */
-    .mascot-body {
-      animation: breathe 4s ease-in-out infinite;
-      transform-origin: center bottom;
-    }
-    @keyframes breathe {
-      0%, 100% { transform: scale(1) translateY(0); }
-      50% { transform: scale(1.02) translateY(-2px); }
-    }
+  /* Respiração e balanço */
+  .mascot-body {
+    animation: breathe 4s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1) translateY(0); }
+    50% { transform: scale(1.02) translateY(-2px); }
+  }
 
-    /* Mão balançando sutilmente */
-    .mascot-hand {
-      transform-origin: 90px 140px;
-      animation: swingHand 3s ease-in-out infinite;
-    }
-    @keyframes swingHand {
-      0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(4deg); }
-    }
+  /* Mão balançando sutilmente */
+  .mascot-hand {
+    transform-origin: 90px 140px;
+    animation: swingHand 3s ease-in-out infinite;
+  }
+  @keyframes swingHand {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(4deg); }
+  }
 
-    /* Piscada Inteligente */
-    .mascot-eyes {
-      transform-origin: center;
-      animation: blink 5s infinite;
-    }
-    @keyframes blink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      95%, 97% { transform: scaleY(0.1); }
-    }
-    .mascot-wink {
-      animation: wink 4s infinite;
-    }
-    @keyframes wink {
-      0%, 90%, 100% { transform: scaleY(1); }
-      93%, 96% { transform: scaleY(0.1); }
-    }
+  /* Piscada Inteligente */
+  .mascot-eyes {
+    transform-origin: center;
+    animation: blink 5s infinite;
+  }
+  @keyframes blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95%, 97% { transform: scaleY(0.1); }
+  }
+  .mascot-wink {
+    animation: wink 4s infinite;
+  }
+  @keyframes wink {
+    0%, 90%, 100% { transform: scaleY(1); }
+    93%, 96% { transform: scaleY(0.1); }
+  }
 
-    /* Transições de Expressão */
-    .expr-layer {
-      transition: opacity 0.3s ease-in-out;
-    }
+  /* Transições de Expressão */
+  .expr-layer {
+    transition: opacity 0.3s ease-in-out;
+  }
+</style>
+
+<svg class="mascot-svg" viewBox="0 0 360 440" width="360" height="440" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Gradientes de pele e iluminação suave -->
+    <linearGradient id="skinBase" x1="18%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F7C7A3" />
+      <stop offset="55%" stop-color="#EAAC82" />
+      <stop offset="100%" stop-color="#D78E64" />
+    </linearGradient>
+
+    <linearGradient id="skinShade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C97E55" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#9E5734" stop-opacity="0.15" />
+    </linearGradient>
+
+    <linearGradient id="hairGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#3A302B" />
+      <stop offset="60%" stop-color="#27201D" />
+      <stop offset="100%" stop-color="#191412" />
+    </linearGradient>
+
+    <linearGradient id="jerseyWhite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F4F6F8" />
+      <stop offset="70%" stop-color="#E5E9EF" />
+      <stop offset="100%" stop-color="#CFD6E0" />
+    </linearGradient>
+
+    <linearGradient id="jerseyDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#25272C" />
+      <stop offset="100%" stop-color="#141518" />
+    </linearGradient>
+
+    <linearGradient id="pinkAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E94A9A" />
+      <stop offset="50%" stop-color="#F25CA9" />
+      <stop offset="100%" stop-color="#D93B8A" />
+    </linearGradient>
+
+    <linearGradient id="toothGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E8ECEF" />
+    </linearGradient>
+  </defs>
+
+  <!-- Corpo inteiro com respiração e balanço -->
+  <g class="mascot-body">
+
+    <!-- CAMISA / JERSEY -->
+    <g id="jersey">
+      <!-- Corpo branco e preto da camisa -->
+      <path d="M24 312 C56 286, 104 266, 152 254 L236 254 C284 268, 326 294, 356 324 L356 440 L24 440 Z"
+            fill="url(#jerseyWhite)" stroke="#18181B" stroke-width="3" stroke-linejoin="round" />
+
+      <!-- Manga / ombro esquerdo do usuário (lado direito da tela) -->
+      <path d="M264 264 C304 282, 336 306, 356 326 L356 440 L282 440 C282 385, 274 325, 264 264 Z"
+            fill="url(#jerseyWhite)" stroke="#18181B" stroke-width="2.6" />
+      <!-- Sombras nas dobras da manga direita -->
+      <path d="M282 308 Q304 355 300 438" fill="none" stroke="#9AA5B4" stroke-width="2.4" stroke-linecap="round" />
+      <path d="M306 296 Q334 345 332 438" fill="none" stroke="#9AA5B4" stroke-width="2.4" stroke-linecap="round" />
+
+      <!-- Três listras escuras no ombro direito do usuário (lado esquerdo da tela) -->
+      <g fill="#18181B">
+        <path d="M88 278 L128 294 L135 287 L95 271 Z" />
+        <path d="M77 287 L117 303 L124 296 L84 280 Z" />
+        <path d="M66 296 L106 312 L113 305 L73 289 Z" />
+      </g>
+
+      <!-- Marca geométrica no peito (lado esquerdo da tela) -->
+      <g transform="translate(88, 314) rotate(22)" fill="#18181B">
+        <rect x="0" y="13" width="6" height="12" rx="1" />
+        <rect x="9" y="7" width="6" height="18" rx="1" />
+        <rect x="18" y="0" width="6" height="25" rx="1" />
+      </g>
+
+      <!-- Seção inferior preta da camisa com recorte curvo -->
+      <path d="M52 346 C96 364, 134 374, 158 380 C172 396, 188 398, 206 386 C238 378, 272 368, 304 352 L308 440 L48 440 Z"
+            fill="url(#jerseyDark)" stroke="#111215" stroke-width="2.4" />
+
+      <!-- Faixa rosa vibrante separando o branco e o preto -->
+      <path d="M52 346 C96 364, 134 374, 158 380 C172 396, 188 398, 206 386 C238 378, 272 368, 304 352"
+            fill="none" stroke="url(#pinkAccent)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+
+      <!-- Gola interna preta e gola externa branca -->
+      <path d="M150 250 C174 292, 214 298, 242 252 L233 248 C210 282, 178 278, 158 247 Z"
+            fill="#141518" />
+      <path d="M142 254 C172 308, 220 312, 252 256"
+            fill="none" stroke="#18181B" stroke-width="2.8" stroke-linecap="round" />
+      <path d="M147 252 C174 300, 218 304, 247 254"
+            fill="none" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" />
+    </g>
+
+    <!-- PESCOÇO -->
+    <g id="neck">
+      <path d="M156 218 L150 264 C176 286, 212 284, 232 254 L224 206 Z"
+            fill="url(#skinBase)" stroke="#241610" stroke-width="2.8" stroke-linejoin="round" />
+      <!-- Sombra sob o queixo -->
+      <path d="M154 222 C178 244, 206 242, 226 218 L224 242 C202 260, 174 260, 152 244 Z"
+            fill="url(#skinShade)" />
+    </g>
+
+    <!-- CABEÇA, ROSTO E CABELO -->
+    <g id="head">
+      <!-- Orelha esquerda do usuário (lado direito da tela) -->
+      <path d="M254 176 C276 164, 286 192, 268 218 C258 230, 244 228, 238 220"
+            fill="url(#skinBase)" stroke="#241610" stroke-width="2.8" stroke-linejoin="round" />
+      <path d="M258 186 C268 184, 270 202, 258 210"
+            fill="none" stroke="#8C4E30" stroke-width="2.2" stroke-linecap="round" />
+      <path d="M252 194 C256 196, 256 202, 252 204"
+            fill="none" stroke="#8C4E30" stroke-width="1.8" stroke-linecap="round" />
+
+      <!-- Contorno principal do rosto -->
+      <path d="M156 106 C142 134, 134 168, 136 198 C138 222, 152 238, 178 240 C212 242, 246 216, 260 180 C272 148, 266 110, 238 94 C210 78, 172 84, 156 106 Z"
+            fill="url(#skinBase)" stroke="#241610" stroke-width="3" stroke-linejoin="round" />
+
+      <!-- Sombra lateral do maxilar e bochecha -->
+      <path d="M244 114 C256 142, 246 186, 214 218 C196 234, 172 238, 154 234 C178 242, 214 234, 242 204 C260 182, 266 144, 252 110 Z"
+            fill="url(#skinShade)" />
+
+      <!-- Cabelo curto castanho escuro texturizado -->
+      <g id="hair">
+        <path d="M150 120 C146 108, 150 96, 146 88 C158 88, 172 78, 184 72 C180 68, 178 65, 178 65 C200 64, 224 68, 244 82 C264 94, 274 108, 276 114 C272 112, 268 111, 268 111 C280 128, 282 150, 274 172 C270 182, 265 186, 261 186 C261 174, 254 170, 246 174 C240 178, 238 184, 235 182 C234 172, 240 156, 238 140 C235 128, 232 120, 235 110 C220 110, 208 100, 198 92 C190 96, 184 98, 184 98 C188 92, 191 89, 191 89 C178 93, 166 98, 158 96 C162 92, 164 90, 164 90 C154 96, 148 106, 150 120 Z"
+              fill="url(#hairGrad)" stroke="#140F0D" stroke-width="2.8" stroke-linejoin="round" />
+
+        <!-- Mechas e fios no topo e lateral -->
+        <path d="M166 84 Q194 74 224 84" fill="none" stroke="#4D4039" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M188 90 Q216 86 242 98" fill="none" stroke="#4D4039" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M254 114 Q266 134 260 158" fill="none" stroke="#4D4039" stroke-width="2.2" stroke-linecap="round" />
+      </g>
+
+      <!-- Sobrancelhas -->
+      <g fill="#211713">
+        <!-- Sobrancelha esquerda do usuário (lado esquerdo da tela) -->
+        <path d="M148 136 C158 129, 168 131, 174 138 C170 142, 166 142, 164 140 C158 138, 152 139, 148 141 Z" />
+        <!-- Sobrancelha direita do usuário (lado direito da tela) -->
+        <path d="M188 138 C210 138, 228 152, 234 160 C230 163, 226 162, 223 159 C212 150, 198 145, 188 145 Z" />
+      </g>
+
+      <!-- Nariz -->
+      <g id="nose">
+        <path d="M170 148 L154 168 C149 174, 153 180, 161 180 C167 180, 171 183, 177 183 C183 183, 186 178, 183 173"
+              fill="none" stroke="#7A3F25" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        <ellipse cx="165" cy="179" rx="3.8" ry="2" fill="#542815" />
+      </g>
+
+      <!-- CAMADAS DE EXPRESSÃO -->
+      <!-- Expressão padrão: sorriso aberto e piscada normal -->
+      <g class="expr-layer" id="expr-default" style="opacity: 1;">
+        <!-- Olhos com piscada inteligente -->
+        <g class="mascot-eyes">
+          <!-- Olho esquerdo do usuário -->
+          <g transform="translate(158, 150)">
+            <path d="M-11 0 C-4 -6, 4 -6, 10 0 C4 5, -4 5, -11 0 Z" fill="#FFFFFF" stroke="#211713" stroke-width="2" />
+            <circle cx="0" cy="0.5" r="4.2" fill="#361F12" />
+            <circle cx="1.5" cy="-1" r="1.4" fill="#FFFFFF" />
+            <path d="M-12 -1 C-4 -7, 4 -7, 11 -1" fill="none" stroke="#18100D" stroke-width="2.8" stroke-linecap="round" />
+          </g>
+
+          <!-- Olho direito do usuário -->
+          <g transform="translate(206, 157)">
+            <path d="M-15 -2 C-3 -7, 8 -2, 15 6 C5 9, -6 5, -15 -2 Z" fill="#FFFFFF" stroke="#211713" stroke-width="2" />
+            <circle cx="0" cy="1.5" r="4.8" fill="#361F12" />
+            <circle cx="1.8" cy="0" r="1.6" fill="#FFFFFF" />
+            <path d="M-16 -3 C-3 -8, 9 -3, 16 7" fill="none" stroke="#18100D" stroke-width="3" stroke-linecap="round" />
+            <path d="M-13 -9 C-2
 
     /* =====================================================
        LOADING
